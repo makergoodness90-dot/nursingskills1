@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUST Faculty of Nursing – Clinical Skills Exam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d2733;display:grid;place-items:center;min-height:100vh;font:16px Tahoma,Arial,sans-serif;color:#1c2430}
+#stage{width:min(100vw,177.78vh);aspect-ratio:16/9;background:#f3f5f8;display:flex;flex-direction:column;overflow:hidden}
+header{background:#0b3a6e;color:#fff;border-bottom:4px solid #c9a227;padding:10px 18px;display:flex;justify-content:space-between;gap:12px}
+#timer{font-weight:bold;font-size:20px}
+main{flex:1;min-height:0;display:flex;gap:14px;padding:14px}
+#left{flex:1;overflow:auto}aside{width:230px;overflow:auto;background:#fff;border:1px solid #ccd3dd;padding:10px}
+.card{background:#fff;border:1px solid #ccd3dd;padding:16px;margin-bottom:10px}
+.q{background:#e7f1fa;padding:14px;line-height:1.5}label{display:block;padding:7px;cursor:pointer}
+button{font:inherit;background:#0b3a6e;color:#fff;border:0;padding:8px 16px;margin:4px 4px 0 0;cursor:pointer;border-radius:3px}button:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.grid button{margin:0;padding:10px 0;background:#fff;color:#000;border:1px solid #889;position:relative}
+.grid .done{background:#5b6675;color:#fff}.grid .cur{outline:3px solid #c9a227}
+.grid .flag::after{content:"";position:absolute;top:0;right:0;border:7px solid transparent;border-top-color:#d32020;border-right-color:#d32020}
+#home{margin:auto;width:360px}input{display:block;width:100%;padding:10px;margin:6px 0 12px;font:inherit}
+.mark{font-weight:bold;margin-left:10px;white-space:nowrap}.g{color:#2e7d32}.r{color:#c62828}.ok{border-left:6px solid #2e7d32}.no{border-left:6px solid #c62828}.hide{display:none!important}
+@media(max-width:700px){#stage{width:100%;aspect-ratio:auto;height:100vh}aside{width:140px}.grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<div id="stage">
+<header><div>Jordan University of Science and Technology<br>Faculty of Nursing – Clinical Skills Exam</div><div id="who"></div><div id="timer"></div></header>
+<main>
+<div id="home" class="card">
+<label for="nm">Student name</label><input id="nm">
+<label for="sid">University ID</label><input id="sid" inputmode="numeric">
+<div id="err" style="color:#c62828"></div><button onclick="start()">Start exam</button>
+</div>
+<div id="left" class="hide"></div>
+<aside class="hide"><b>Quiz navigation</b><div class="grid" id="nav"></div><small>Grey: answered. White: not answered. Red corner: flagged.</small><br><button id="fin" onclick="finish(false)">Finish attempt</button></aside>
+</main></div>
+<script>
+// [file, level(0 easy,1 medium,2 hard), question, [correct, ...wrong], feedback EN, feedback AR]
+const F=["IV Fluid","ECG","Cannulation","Venous Sampling"];
+const B=[
+[0,0,"While preparing an intravenous infusion for an adult patient, the nurse hangs the container on the pole. How full should the drip chamber be?",["At least halfway","Completely full","One tenth full","Empty until infusion starts"],"Squeeze the drip chamber and fill it at least halfway.","اضغط حجرة التنقيط واملأها حتى النصف على الأقل."],
+[0,0,"Before removing the intravenous bag from its outer wrapper and preparing it, which document should the nurse use to verify the ordered solution?",["MAR/CMAR checked against the medical order","Nursing shift handover sheet only","Patient’s verbal description","Pharmacy delivery receipt"],"Verify the solution on the MAR/CMAR with the medical order and clarify inconsistencies.","تحقق من المحلول في سجل إعطاء الأدوية مقابل أمر الطبيب ووضّح أي تعارض."],
+[0,1,"The nurse is about to spike a new intravenous container with the administration set. What should be done to the roller clamp beforehand?",["Close it","Open it fully","Open it halfway","Remove it from the tubing"],"Close the roller or slide clamp before inserting the spike.","أغلق المشبك قبل إدخال الإبرة الثاقبة في العبوة."],
+[0,1,"Before connecting the primed administration set, the nurse checks patency of the peripheral venous access. Which syringe preparation does the checklist specify?",["3 mL of normal saline","10 mL of distilled water","5 mL of dextrose 5%","1 mL of heparin"],"Check patency with a syringe filled with 3 mL of normal saline.","افحص سالكية القنية بحقنة تحتوي 3 مل من المحلول الملحي."],
+[0,2,"An infusion was started at 10:00. According to the checklist, when should the nurse first return to check the flow rate and intravenous site?",["10:30, then at least hourly","11:00, then every two hours","10:15, then every four hours","12:00, then once per shift"],"Recheck after 30 minutes, then at least hourly.","أعد الفحص بعد 30 دقيقة ثم كل ساعة على الأقل."],
+[0,2,"While priming intravenous tubing, the nurse notices several air bubbles remaining along its length. Which action is most consistent with the correct procedure?",["Keep fluid flowing until the whole line is bubble-free","Connect it and let bubbles clear during infusion","Close the clamp and apply a time strip","Cut the tubing and reconnect it"],"Allow flow until all bubbles disappear and the entire tubing is primed, keeping the end sterile.","اسمح بالتدفق حتى تختفي جميع الفقاعات ويمتلئ الأنبوب كاملاً مع الحفاظ على التعقيم."],
+[1,0,"A patient worries about receiving a shock during a twelve-lead electrocardiogram. Which explanation by the nurse is most accurate and reassuring before recording?",["No electrical current will enter your body","Only a very mild current will pass","The current is blocked by the gel","You will feel tingling for seconds"],"The ECG records the heart’s electrical activity; no current enters the body.","يسجل التخطيط نشاط القلب الكهربائي ولا يدخل أي تيار إلى الجسم."],
+[1,0,"During electrocardiogram preparation, the nurse finds an excessively hairy area where an electrode must be placed. What is the most appropriate action?",["Clip the hair","Shave the area with a razor","Apply the electrode over the hair","Cancel the recording"],"Clip the hair; do not shave.","قص الشعر ولا تحلقه."],
+[1,1,"While applying precordial electrodes for a twelve-lead electrocardiogram, the nurse needs to position lead V1. Which anatomical location is correct?",["4th intercostal space, right sternal border","4th intercostal space, left sternal border","5th intercostal space, midclavicular line","5th intercostal space, midaxillary line"],"V1 is at the 4th intercostal space, right sternal border; V2 is on the left.","توضع V1 في الفراغ الوربي الرابع على الحافة اليمنى لعظمة القص، وV2 على اليسرى."],
+[1,1,"A shivering patient cannot keep the arms relaxed during an electrocardiogram, causing muscle tension. Which positioning technique does the checklist recommend?",["Place the hands under the buttocks","Raise both arms above the head","Fold the arms across the chest","Let the feet press the footboard"],"Placing the hands under the buttocks reduces muscle tension.","وضع اليدين تحت الأرداف يقلل الشد العضلي."],
+[1,2,"During recording, part of the waveform extends beyond the electrocardiogram paper. Which combination of actions should the nurse take to obtain an interpretable tracing?",["Set half-standardization, repeat, and note it on the strip","Double the paper speed and repeat without noting","Move the chest electrodes lower and repeat","Ask the patient to hold their breath"],"Use half-standardization, repeat, and record the change because it affects interpretation.","استخدم نصف المعايرة وأعد التسجيل ودوّن التعديل لأنه يؤثر على التفسير."],
+[1,2,"After placing V2 and V4 correctly, the nurse must position the remaining lead V3. Which description gives its correct location on the chest?",["Halfway between V2 and V4","Halfway between V4 and V6","Fourth intercostal space, midaxillary line","Directly below V1 in the fifth space"],"V3 is halfway between V2 and V4, so place V4 before V3.","توضع V3 في منتصف المسافة بين V2 وV4."],
+[2,0,"During peripheral cannulation, the nurse applies a tourniquet to dilate the veins. What is the maximum time it should remain tightened continuously?",["2 minutes","5 minutes","7 minutes","10 minutes"],"Never leave the tourniquet on for over 2 minutes.","لا تترك الرباط الضاغط أكثر من دقيقتين."],
+[2,0,"The nurse has selected a cannulation site and is cleaning it with alcohol. In which direction should the circular cleansing movement be performed?",["From the centre outward","From the periphery to the centre","Back and forth repeatedly","Only along the vein upward"],"Clean in circles from central to peripheral and let it dry.","نظف بحركة دائرية من المركز إلى الخارج واتركه يجف."],
+[2,1,"When performing venipuncture for cannula insertion, the nurse holds the needle bevel up. Which initial insertion angle is recommended by the checklist?",["10 to 30 degrees","35 to 45 degrees","60 to 70 degrees","90 degrees"],"Insert at 10–30 degrees depending on vein depth, then lower the angle.","أدخل بزاوية 10-30 درجة حسب عمق الوريد ثم قلل الزاوية."],
+[2,1,"After removing the needle and covering the cannula, the nurse prepares to flush it. Which volume and solution are appropriate according to the checklist?",["2–3 mL of saline or distilled water","10–20 mL of dextrose solution","0.5 mL of heparin","15 mL of lactated Ringer’s"],"Flush with 2–3 cc of distilled water or normal saline.","اغسل القنية بـ 2-3 مل من الماء المقطر أو المحلول الملحي."],
+[2,2,"Blood appears in the flashback chamber during cannulation. Which sequence should the nurse follow next to place the catheter safely inside the vein?",["Advance about 0.6 cm, then slide the catheter off the needle","Withdraw the needle, then push the catheter alone","Advance the needle fully to its hub","Flush immediately before advancing anything"],"Advance about 0.6 cm, hold the needle hub and slide the catheter into the vein.","قدّم القنية حوالي 0.6 سم ثم ثبّت الإبرة وأزلق القسطرة داخل الوريد."],
+[2,2,"The catheter meets resistance while being advanced, and a student suggests sliding the needle back into it. Why must the nurse refuse this suggestion?",["The needle should never be reinserted into the plastic catheter","The needle would become too blunt to remove","It would stop the flashback permanently","The tourniquet would need to stay longer"],"Never reinsert the needle or pull the catheter back over it; the catheter may be damaged.","لا تعد إدخال الإبرة في القسطرة البلاستيكية أبداً لأنها قد تتلف."],
+[3,0,"The nurse is preparing to collect a routine venous blood sample with a syringe. Which antiseptic product is listed for cleaning the puncture site?",["70% alcohol wipes","Sterile distilled water","Hydrogen peroxide","Liquid hand soap"],"Use packaged 70% alcohol wipes and let the skin dry.","استخدم مسحات الكحول 70% واترك الجلد يجف."],
+[3,0,"After filling a blood tube that contains an additive, the nurse must mix it properly. Which method is correct for preventing the sample from clotting?",["Gently invert it 5–8 times","Shake it vigorously for one minute","Leave it completely still","Roll it once between the palms"],"Gently invert additive tubes 5–8 times.","اقلب الأنابيب المحتوية على مضافات بلطف 5-8 مرات."],
+[3,1,"A tourniquet is applied before collecting a venous blood sample with a syringe. What is the maximum continuous application time stated for this procedure?",["1 minute","3 minutes","4 minutes","5 minutes"],"For sampling, never exceed 1 minute (cannulation sheet allows 2).","في سحب العينة لا تتجاوز دقيقة واحدة (بينما في تركيب القنية دقيقتان)."],
+[3,1,"A patient who had a left-sided mastectomy needs a routine blood sample. Which site selection decision by the nurse is the most appropriate?",["Use the right arm","Use the left antecubital fossa","Use the left hand","Use either arm equally"],"Do not sample from the arm on the same side as a mastectomy.","لا تسحب العينة من الذراع الموجودة في جهة استئصال الثدي."],
+[3,2,"A patient has just completed a blood transfusion and a venous sample is ordered. What should the nurse do before collecting the specimen?",["Wait 10–15 minutes","Collect it immediately from the transfusion site","Wait until the next day","Draw it above the intravenous site"],"Allow 10–15 minutes after a transfusion; never sample above an IV site.","انتظر 10-15 دقيقة بعد نقل الدم ولا تسحب أبداً من أعلى موقع المحلول."],
+[3,2,"The nurse used a tourniquet briefly to select a vein and then released it. When may it be reapplied to perform the actual venipuncture?",["After two minutes","After ten seconds","Immediately","After thirty minutes"],"After preliminary vein selection, release and reapply after two minutes.","بعد اختيار الوريد حرر الرباط وأعد ربطه بعد دقيقتين."]
+];
+let E=[],cur=0,end,tick,S={};
+const $=i=>document.getElementById(i);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const el=(t,txt,c)=>{const e=document.createElement(t);e.textContent=txt||"";if(c)e.className=c;return e};
+const btn=(t,f)=>{const b=el("button",t);b.onclick=f;return b};
+function start(){
+ S={n:$("nm").value.trim(),i:$("sid").value.trim()};
+ if(!S.n||!S.i){$("err").textContent="Enter both your name and university ID.";return}
+ // 4 per file; totals: 5 easy, 6 medium, 5 hard
+ const extra=mix([0,1,1,2]);
+ E=mix(F.flatMap((_,f)=>[0,1,2].flatMap(l=>mix(B.filter(q=>q[0]==f&&q[1]==l)).slice(0,extra[f]==l?2:1)))).map(q=>({q,o:mix(q[3]),a:null,flag:false}));
+ cur=0;$("home").classList.add("hide");$("left").classList.remove("hide");document.querySelector("aside").classList.remove("hide");
+ $("who").textContent=S.n+" | "+S.i;
+ end=Date.now()+25*60000;tick=setInterval(clock,500);clock();show();
+}
+function clock(){const s=Math.max(0,Math.ceil((end-Date.now())/1000));$("timer").textContent="Time left "+String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0");if(!s)finish(true)}
+function nav(){$("nav").replaceChildren(...E.map((x,i)=>{const b=btn(i+1,()=>{cur=i;show()});b.className=(x.a!==null?"done ":"")+(x.flag?"flag ":"")+(i==cur?"cur":"");return b}))}
+function show(){
+ const x=E[cur],c=el("div","","card");
+ c.append(el("b",`Question ${cur+1} of 16 (marked out of 0.625)`),el("p",x.q[2],"q"));
+ x.o.forEach((o,k)=>{const l=el("label"),r=document.createElement("input");r.type="radio";r.name="o";r.style.cssText="display:inline;width:auto;margin:0 10px 0 0";r.checked=x.a===o;r.onchange=()=>{x.a=o;nav()};l.append(r,"abcd"[k]+". "+o);c.append(l)});
+ c.append(btn(x.flag?"Remove flag":"Flag question",()=>{x.flag=!x.flag;show()}));
+ const p=btn("Previous page",()=>{cur--;show()}),n=btn("Next page",()=>{cur++;show()});p.disabled=!cur;n.disabled=cur==15;
+ $("left").replaceChildren(c,p,n);nav();
+}
+let armed=false;
+function finish(auto){
+ const fb=$("fin");
+ if(!auto&&!armed){armed=true;const u=E.filter(x=>x.a===null).length;fb.textContent=`Confirm submit (${u} unanswered)`;setTimeout(()=>{armed=false;fb.textContent="Finish attempt"},4000);return}
+ clearInterval(tick);document.querySelector("aside").classList.add("hide");
+ const n=E.filter(x=>x.a===x.q[3][0]).length,top=el("div","","card");
+ top.append(el("h2","Final grade: "+(n*10/16).toFixed(2)+" / 10"),el("div",`${S.n} (${S.i}): ${n} of 16 correct`));
+ $("left").replaceChildren(top,...E.map((x,i)=>{
+  const ok=x.a===x.q[3][0],c=el("div","","card "+(ok?"ok":"no"));
+  c.append(el("b",`Question ${i+1} (${F[x.q[0]]}, ${["Easy","Medium","Hard"][x.q[1]]}): ${ok?"0.625":"0.000"} / 0.625`),el("p",x.q[2]),el("div","Your answer: "+(x.a??"Not answered")));
+  c.querySelector("p").append(el("span",ok?"✔ Correct":x.a===null?"✘ Not answered":"✘ Incorrect","mark "+(ok?"g":"r")));
+  if(!ok){const f=el("p","Feedback: "+x.q[4]),a=el("p",x.q[5],"hide");a.dir="rtl";a.lang="ar";
+   const t=btn("Translate to Arabic",()=>{const h=a.classList.toggle("hide");t.textContent=h?"Translate to Arabic":"Hide translation"});
+   c.append(el("div","Correct answer: "+x.q[3][0]),f,a,t)}
+  return c}),btn("Back to home",()=>location.reload()));
+ $("left").scrollTop=0;$("timer").textContent="";
+}
+</script></body></html>
