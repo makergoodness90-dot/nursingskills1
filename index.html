@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jordan University of Science and Technology - Faculty of Nursing Exam</title>
+<style>
+  :root {
+    --just-navy: #002855;
+    --just-blue: #004b87;
+    --just-gold: #c59b27;
+    --just-light: #f4f6f9;
+    --border-color: #d0d7de;
+    --text-dark: #1f2937;
+    --text-muted: #5b6777;
+    --success: #1b7f4b;
+    --success-bg: #e8f5ee;
+    --danger: #b42318;
+    --danger-bg: #fdecec;
+    --flag-color: #d97706;
+    --flag-bg: #fef3c7;
+    --answered-bg: #dbeafe;
+    --answered-border: #1d4ed8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background: #1a2433;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    color: var(--text-dark);
+  }
+
+  /* 16:9 Landscape Exam Frame */
+  .exam-frame {
+    width: 100%;
+    max-width: 1280px;
+    aspect-ratio: 16 / 9;
+    min-height: 620px;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* University Header */
+  .just-header {
+    background: linear-gradient(90deg, var(--just-navy) 0%, var(--just-blue) 100%);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 4px solid var(--just-gold);
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--just-navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    border: 2px solid var(--just-gold);
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .brand-text p {
+    font-size: 12px;
+    color: #dbeafe;
+    margin-top: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .student-chip {
+    font-size: 13px;
+    background: rgba(255,255,255,0.12);
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: none;
+  }
+
+  .timer-box {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: var(--just-navy);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 16px;
+    border: 2px solid var(--just-gold);
+  }
+
+  .timer-box.warning {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    flex: 1;
+    overflow: hidden;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* Home / Login Screen (Strictly NO instructions/guidelines) */
+  #home-screen {
+    background: linear-gradient(135deg, #f4f7fb 0%, #e6edf5 100%);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .login-card {
+    background: #fff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 10px;
+    padding: 36px 32px;
+    box-shadow: 0 10px 30px rgba(0, 40, 85, 0.12);
+    border-top: 5px solid var(--just-navy);
+  }
+
+  .login-card h2 {
+    color: var(--just-navy);
+    font-size: 22px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--just-navy);
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus {
+    border-color: var(--just-blue);
+  }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: none;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--just-navy);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--just-blue); }
+
+  .btn-gold {
+    background: var(--just-gold);
+    color: #fff;
+  }
+  .btn-gold:hover { background: #b0881f; }
+
+  .btn-outline {
+    background: #fff;
+    color: var(--just-navy);
+    border: 1.5px solid var(--border-color);
+  }
+  .btn-outline:hover { background: var(--just-light); }
+
+  .btn-flag {
+    background: #fff;
+    color: var(--flag-color);
+    border: 1.5px solid var(--flag-color);
+  }
+  .btn-flag.flagged {
+    background: var(--flag-bg);
+    font-weight: 700;
+  }
+
+  .btn-full {
+    width: 100%;
+    padding: 13px;
+    font-size: 16px;
+  }
+
+  /* Exam Screen Layout (Question Left, List Right) */
+  #exam-screen {
+    flex-direction: row;
+    background: var(--just-light);
+  }
+
+  .question-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 26px;
+    overflow-y: auto;
+    background: #fff;
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border-color);
+    margin-bottom: 18px;
+  }
+
+  .q-number-badge {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--just-navy);
+  }
+
+  .q-tags {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #eef2f7;
+    color: var(--just-navy);
+  }
+  .tag.easy { background: #e8f5ee; color: #1b7f4b; }
+  .tag.medium { background: #fef3c7; color: #b45309; }
+  .tag.hard { background: #fdecec; color: #b42318; }
+
+  /* Strict 16px font for questions and answers */
+  .q-text {
+    font-size: 16px;
+    line-height: 1.65;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 20px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: auto;
+  }
+
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 16px;
+    line-height: 1.45;
+    background: #fff;
+  }
+
+  .option-item:hover {
+    border-color: var(--just-blue);
+    background: #f8fbff;
+  }
+
+  .option-item.selected {
+    border-color: var(--just-blue);
+    background: var(--answered-bg);
+    font-weight: 600;
+    color: var(--just-navy);
+  }
+
+  .option-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-item.selected .option-letter {
+    background: var(--just-blue);
+    color: #fff;
+    border-color: var(--just-blue);
+  }
+
+  .exam-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 18px;
+    margin-top: 20px;
+    border-top: 1.5px solid var(--border-color);
+  }
+
+  .nav-buttons {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* Right Sidebar: Question List */
+  .sidebar-panel {
+    width: 290px;
+    background: #f8fafc;
+    border-left: 2px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--just-navy);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .q-nav-btn {
+    height: 40px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-color);
+    background: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dark);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s;
+  }
+
+  .q-nav-btn:hover {
+    border-color: var(--just-blue);
+  }
+
+  .q-nav-btn.answered {
+    background: var(--answered-bg);
+    border-color: var(--answered-border);
+    color: var(--just-navy);
+  }
+
+  .q-nav-btn.current {
+    box-shadow: 0 0 0 2.5px var(--just-gold);
+    border-color: var(--just-navy);
+  }
+
+  .q-nav-btn.flagged::after {
+    content: "⚑";
+    position: absolute;
+    top: -4px;
+    right: 2px;
+    font-size: 13px;
+    color: var(--flag-color);
+  }
+
+  .legend {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: auto;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--border-color);
+    display: inline-block;
+  }
+  .dot.ans { background: var(--answered-bg); border-color: var(--answered-border); }
+  .dot.unans { background: #fff; }
+  .dot.cur { border: 2px solid var(--just-gold); }
+  .dot.flg { background: var(--flag-bg); border-color: var(--flag-color); }
+
+  .sidebar-stats {
+    font-size: 13px;
+    color: var(--just-navy);
+    font-weight: 600;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  /* Results Screen */
+  #result-screen {
+    flex-direction: column;
+    background: var(--just-light);
+    overflow-y: auto;
+    padding: 20px 26px;
+  }
+
+  .result-summary {
+    background: #fff;
+    border-radius: 8px;
+    padding: 18px 24px;
+    border-left: 6px solid var(--just-navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+
+  .result-info h2 {
+    color: var(--just-navy);
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  .result-info p {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .score-circle {
+    background: var(--just-navy);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 8px;
+    text-align: center;
+    border: 2px solid var(--just-gold);
+  }
+  .score-circle .score-val {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .score-circle .score-lbl {
+    font-size: 12px;
+    color: #dbeafe;
+  }
+
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 20px;
+  }
+
+  .review-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 20px;
+    border: 1.5px solid var(--border-color);
+  }
+  .review-card.correct {
+    border-left: 5px solid var(--success);
+  }
+  .review-card.wrong {
+    border-left: 5px solid var(--danger);
+  }
+
+  .review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .status-pill {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+  }
+  .status-pill.correct { background: var(--success-bg); color: var(--success); }
+  .status-pill.wrong { background: var(--danger-bg); color: var(--danger); }
+
+  .review-q {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #111827;
+  }
+
+  .review-ans {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .feedback-box {
+    margin-top: 10px;
+    background: #fff8eb;
+    border: 1px solid #f59e0b;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #78350f;
+  }
+
+  .feedback-actions {
+    margin-top: 8px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .btn-translate {
+    padding: 4px 10px;
+    font-size: 12px;
+    background: #fff;
+    border: 1px solid #d97706;
+    color: #b45309;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-translate:hover { background: #fef3c7; }
+
+  .fb-ar {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #f59e0b;
+    direction: rtl;
+    text-align: right;
+    font-size: 14px;
+    color: #1f2937;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="exam-frame">
+  <!-- Header -->
+  <header class="just-header">
+    <div class="brand">
+      <div class="logo-badge">JUST</div>
+      <div class="brand-text">
+        <h1>Jordan University of Science and Technology</h1>
+        <p>Faculty of Nursing — Clinical Procedures Assessment</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="student-chip" id="student-chip"></div>
+      <div class="timer-box" id="timer-box">
+        <span>⏱</span>
+        <span id="timer-display">25:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Home / Login Screen (NO instructions or guidelines) -->
+  <section id="home-screen" class="screen active">
+    <div class="login-card">
+      <h2>Clinical Nursing Examination</h2>
+      <div class="form-group">
+        <label for="student-name">Student Name</label>
+        <input type="text" id="student-name" placeholder="Enter your full name" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="student-id">University ID</label>
+        <input type="text" id="student-id" placeholder="Enter your university ID" autocomplete="off">
+      </div>
+      <div class="error-msg" id="login-error">Please enter both Student Name and University ID.</div>
+      <button class="btn btn-primary btn-full" id="start-btn">Start Exam</button>
+    </div>
+  </section>
+
+  <!-- Exam Screen -->
+  <section id="exam-screen" class="screen">
+    <div class="question-panel">
+      <div class="q-meta">
+        <span class="q-number-badge" id="q-number-badge">Question 1 of 16</span>
+        <div class="q-tags">
+          <span class="tag" id="q-topic-tag">Topic</span>
+          <span class="tag" id="q-diff-tag">Level</span>
+        </div>
+      </div>
+
+      <div class="q-text" id="q-text"></div>
+      <div class="options-list" id="options-list"></div>
+
+      <div class="exam-controls">
+        <button class="btn btn-flag" id="flag-btn">⚑ Flag Question</button>
+        <div class="nav-buttons">
+          <button class="btn btn-outline" id="prev-btn">Previous</button>
+          <button class="btn btn-primary" id="next-btn">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar-panel">
+      <div class="sidebar-title">Question Navigator</div>
+      <div class="q-grid" id="q-grid"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot ans"></span>Answered</div>
+        <div class="legend-item"><span class="dot unans"></span>Unanswered</div>
+        <div class="legend-item"><span class="dot cur"></span>Current</div>
+        <div class="legend-item"><span class="dot flg"></span>Flagged</div>
+      </div>
+      <div class="sidebar-stats" id="sidebar-stats">Answered: 0 / 16</div>
+      <button class="btn btn-gold btn-full" id="submit-btn">Submit Exam</button>
+    </aside>
+  </section>
+
+  <!-- Results Screen -->
+  <section id="result-screen" class="screen">
+    <div class="result-summary">
+      <div class="result-info">
+        <h2 id="res-title">Examination Result</h2>
+        <p id="res-student"></p>
+      </div>
+      <div style="display:flex; gap:14px; align-items:center;">
+        <div class="score-circle">
+          <div class="score-val" id="res-score">0.0 / 10</div>
+          <div class="score-lbl" id="res-correct-count">0 of 16 correct</div>
+        </div>
+        <button class="btn btn-primary" id="retake-btn">New Attempt</button>
+      </div>
+    </div>
+    <div class="review-list" id="review-list"></div>
+  </section>
+</div>
+
+<script>
+  const QUESTION_BANK = [{"id": 1, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "easy", "q": "What is the very first step a nurse must perform before preparing an intravenous fluid solution for a hospitalized adult patient at the bedside?", "opts": ["Verify the IV solution order on the MAR/CMAR with the medical order", "Close the curtains around the patient's bed to ensure privacy", "Apply a nonallergenic tape strip to secure the administration tubing", "Squeeze the drip chamber until it is completely filled with fluid"], "ans": 0, "fb_en": "Step 1 requires verifying the IV solution order on the MAR/CMAR with the medical order and clarifying any inconsistencies before starting preparation.", "fb_ar": "تنص الخطوة الأولى على التحقق من أمر المحلول الوريدي في سجل الدواء (MAR/CMAR) ومطابقته مع الأمر الطبي وتوضيح أي تعارضات قبل البدء بالتحضير."}, {"id": 2, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "easy", "q": "When preparing to hang an IV bag after removing it from its outer wrapper, which visual checks must the nurse carefully perform before spiking it?", "opts": ["Check for fluid color, bag leaking, and the expiration date", "Check the patient's blood pressure, temperature, and pulse rate", "Check the length of the IV pole and room lighting brightness", "Check the diameter of the patient's peripheral venous access catheter"], "ans": 0, "fb_en": "Step 5 specifies removing the IV bag from its outer wrapper and checking it for color, leaking, and the expiration date.", "fb_ar": "تحدد الخطوة 5 إخراج كيس المحلول من غلافه الخارجي وفحصه للتأكد من اللون وعدم وجود تسرب وتاريخ انتهاء الصلاحية."}, {"id": 3, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "easy", "q": "After hanging the prepared IV solution container on the IV pole, how much should the nurse fill the drip chamber when gently squeezing it?", "opts": ["Fill the drip chamber at least halfway with intravenous solution", "Fill the drip chamber completely to the very top rim", "Fill the drip chamber only one-quarter full with sterile water", "Leave the drip chamber completely empty to observe initial drops"], "ans": 0, "fb_en": "Step 10 instructs the nurse to hang the IV container on the IV pole, squeeze the drip chamber, and fill it at least halfway.", "fb_ar": "تنص الخطوة 10 على تعليق كيس المحلول على الحامل، ثم الضغط على حجرة التنقيط وملئها إلى منتصفها على الأقل."}, {"id": 4, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "easy", "q": "Which syringe volume of normal saline should the nurse use to check the patency of a peripheral venous access site before connecting the IV tubing?", "opts": ["A syringe filled with 3 mL of normal saline solution", "A syringe filled with 10 mL of sterile distilled water", "A syringe filled with 1 mL of heparinized saline solution", "A syringe filled with 20 mL of dextrose five percent"], "ans": 0, "fb_en": "Step 13 states to check patency of the venous peripheral access using a syringe filled with 3 mL of normal saline.", "fb_ar": "تنص الخطوة 13 على فحص سالكية القسطرة الوريدية الطرفية باستخدام محقنة مملوءة بـ 3 مل من المحلول الملحي الطبيعي (Normal Saline)."}, {"id": 5, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "easy", "q": "When beginning the IV fluid preparation procedure at the patient's bedside, what immediate infection-control action must the nurse take after gathering all necessary equipment?", "opts": ["Perform hand hygiene and put on PPE, if indicated", "Cleanse the bedside table with seventy percent alcohol wipes", "Administer a prophylactic oral antibiotic to prevent local infection", "Open all sterile administration set packages on the bed"], "ans": 0, "fb_en": "Step 2 requires gathering all equipment, bringing it to the bedside, performing hand hygiene, putting on PPE if indicated, and identifying the patient.", "fb_ar": "تتطلب الخطوة 2 جمع المعدات وإحضارها لجانب السرير، ثم نظافة اليدين وارتداء معدات الوقاية الشخصية عند اللزوم والتعرف على المريض."}, {"id": 6, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "easy", "q": "Which specific patient safety inquiry should the nurse ask while explaining the IV fluid administration procedure before inserting or connecting the solution?", "opts": ["Ask about allergies to medications, tape, skin antiseptics, or local anesthetics", "Ask about the patient's favorite meal and preferred sleeping hours", "Ask whether the patient has ever visited another hospital clinic", "Ask about the patient's family history of seasonal pollen allergies"], "ans": 0, "fb_en": "Step 3 directs the nurse to ask about allergies to medications, tape, skin antiseptics, and local anesthetics if considered.", "fb_ar": "توجيهات الخطوة 3 تنص على سؤال المريض عن أي حساسية تجاه الأدوية، أو الشريط اللاصق، أو مطهرات الجلد، أو المخدر الموضعي."}, {"id": 7, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "easy", "q": "What essential information must be written on the label applied directly to the intravenous solution container before beginning the infusion for a patient?", "opts": ["Patient's name, solution type, additives, date, and start time", "Physician's home phone number, hospital ward code, and bed size", "Nurse's university ID, shift schedule, and supervisor's initials", "Manufacturer's address, shipping batch code, and bag plastic type"], "ans": 0, "fb_en": "Step 6 states to label the solution container with the patient's name, solution type, additives, date, and time, and complete a time strip.", "fb_ar": "تنص الخطوة 6 على وضع ملصق على كيس المحلول يتضمن اسم المريض، نوع المحلول، الإضافات، التاريخ، والوقت، مع شريط التوقيت."}, {"id": 8, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "easy", "q": "How often should the nurse return to check the IV flow rate and inspect the insertion site for infiltration after the initial 30-minute check?", "opts": ["At least hourly thereafter while assessing for pain or discomfort", "Once every six hours during routine vital signs collection", "Only at the end of the nursing shift during handover", "Only when the patient rings the bedside call bell"], "ans": 0, "fb_en": "Step 19 states to return 30 minutes after starting infusion and at least hourly thereafter to check flow rate, infiltration, and pain.", "fb_ar": "تنص الخطوة 19 على العودة بعد 30 دقيقة من بدء التسريب، ثم كل ساعة على الأقل بعد ذلك لفحص معدل التدفق والتسرب والألم."}, {"id": 9, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "Immediately after removing the IV administration set from its sterile package and applying the change-date label, what must the nurse do with the tubing clamp?", "opts": ["Close the roller clamp or slide clamp on the administration set", "Open the roller clamp fully to allow air to enter freely", "Remove the roller clamp and replace it with a rubber band", "Push the spike into the bag before checking the clamp status"], "ans": 0, "fb_en": "Step 8 specifically requires closing the roller clamp or slide clamp on the IV administration set before spiking the IV container.", "fb_ar": "تتطلب الخطوة 8 إغلاق مشبك البكرة (Roller clamp) أو المشبك المنزلق في أنبوب المحلول قبل إدخال الإبرة في كيس المحلول."}, {"id": 10, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "What is the purpose of opening the IV tubing clamp and allowing fluid to flow until all air bubbles disappear before connecting to the patient?", "opts": ["To prime the entire length of tubing and prevent air entry", "To warm the IV solution rapidly to normal body temperature", "To test the strength of the tape securing the tubing loop", "To dilute any additives that may have settled in the spike"], "ans": 0, "fb_en": "Step 11 instructs allowing fluid to flow until all air bubbles disappear and the entire length of the tubing is primed (filled) with IV solution.", "fb_ar": "تنص الخطوة 11 على فتح المشبك للسماح بتدفق السائل حتى تختفي جميع فقاعات الهواء ويُملأ الأنبوب بالكامل (Priming)."}, {"id": 11, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "Which critical step involves comparing the IV container label with the MAR/CMAR to prevent medication or fluid administration errors prior to hanging?", "opts": ["Step 4, comparing the IV container label with the MAR/CMAR", "Step 10, squeezing the drip chamber to fill it halfway", "Step 14, looping the administration tubing near the entry site", "Step 18, lowering the patient's bed to the lowest position"], "ans": 0, "fb_en": "Step 4 is marked with an asterisk (*) as a critical step: compare the IV container label with the MAR/CMAR.", "fb_ar": "الخطوة 4 محددة بعلامة (*) كخطوة حرجة: مقارنة ملصق كيس المحلول الوريدي مع سجل الدواء (MAR/CMAR)."}, {"id": 12, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "After cleansing the peripheral venous access with an antimicrobial swab and verifying patency, how should the nurse position and anchor the tubing near the site?", "opts": ["Loop the tubing near the entry site and anchor with nonallergenic tape", "Pull the tubing taut straight down the side of the mattress", "Wrap the tubing tightly around the patient's wrist using elastic bandage", "Tape the tubing directly over the open sterile end cap tip"], "ans": 0, "fb_en": "Step 14 directs looping the administration set tubing near the site of entry and anchoring it with nonallergenic tape close to the site.", "fb_ar": "تنص الخطوة 14 على عمل حلقة (Loop) في الأنبوب قرب موقع الدخول وتثبيته بشريط لاصق غير مسبب للحساسية."}, {"id": 13, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "When applying a label to the IV administration set tubing after removing it from its sterile package, what specific date should be recorded on it?", "opts": ["The day and date for the next required tubing set change", "The day and date of the patient's original hospital admission", "The day and date the IV pole was last sterilized", "The expected discharge date written in the medical progress note"], "ans": 0, "fb_en": "Step 7 requires applying a label to the tubing reflecting the day/date for the next set change, per facility guidelines.", "fb_ar": "تتطلب الخطوة 7 وضع ملصق على الأنبوب يوضح اليوم والتاريخ المقرر لتغيير الأنبوب التالي وفق سياسة المنشأة."}, {"id": 14, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "When an electronic infusion pump is not being used, how does the nurse establish the ordered flow rate of the intravenous fluid infusion?", "opts": ["Release the clamp, count the drops, and adjust to correct rate", "Open the roller clamp completely and estimate the hourly bag drop", "Squeeze the IV bag gently every five minutes to push fluid", "Raise the IV pole to the ceiling to maximize gravity pressure"], "ans": 0, "fb_en": "Step 15 states to start the flow by releasing the clamp on the tubing, counting the drops, and adjusting until the correct drop rate is achieved.", "fb_ar": "تنص الخطوة 15 على فتح المشبك وعدّ القطرات وضبطها حتى الوصول إلى معدل التنقيط الصحيح الموصوف."}, {"id": 15, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "After starting the IV infusion and adjusting the drop rate, what two immediate visual assessments must the nurse perform to verify safe administration?", "opts": ["Assess solution flow and device function, and inspect site for infiltration", "Check the patient's pupil reaction and measure abdominal girth circumference", "Inspect the patient's fingernails and listen to posterior lung sounds", "Measure the urine output volume and check serum glucose level"], "ans": 0, "fb_en": "Step 16 instructs the nurse to assess the flow of the solution and function of the infusion device, and inspect the insertion site for signs of infiltration.", "fb_ar": "تنص الخطوة 16 على تقييم تدفق المحلول وعمل جهاز التسريب، وفحص موقع الإدخال للبحث عن أي علامات للتسرب (Infiltration)."}, {"id": 16, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "What should the nurse explain to the patient when applying an IV securement or stabilization device as part of the infusion dressing?", "opts": ["The device's purpose and the importance of safeguarding the site", "The exact cost of the sterile dressing and infusion tubing", "How to adjust the roller clamp independently during the night", "How to remove the stabilization device before taking a shower"], "ans": 0, "fb_en": "Step 17 specifies explaining to the patient the purpose of the securement device and the importance of safeguarding the site when using the extremity.", "fb_ar": "تنص الخطوة 17 على شرح الغرض من أداة التثبيت للمريض وأهمية حماية موقع القسطرة عند تحريك الطرف."}, {"id": 17, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "medium", "q": "Which aseptic precaution must be taken while inserting the administration set spike into the inverted IV solution container's entry site?", "opts": ["Avoid touching the exposed entry site and use a twisting-pushing motion", "Wipe the spike tip with a dry gauze pad before inserting", "Blow air gently into the entry site to clear moisture droplets", "Insert the spike at a ninety-degree side angle with bare hands"], "ans": 0, "fb_en": "Step 9 (*) instructs removing caps carefully without touching the exposed entry site and inserting the spike using a twisting and pushing motion.", "fb_ar": "تنص الخطوة 9 (*) على عدم لمس فتحة الدخول المكشوفة وإدخال إبرة الأنبوب (Spike) بحركة دائرية ودافعة."}, {"id": 18, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "hard", "q": "While preparing an IV administration set that requires cap removal to prime the tubing, what strict rule applies to that end cap after fluid fills the tubing?", "opts": ["Maintain the cap's sterility and recap the end of the tubing", "Discard the cap immediately into the sharps disposal container", "Place the cap loosely on the patient's bedside table until needed", "Rinse the cap with normal saline before leaving it uncovered"], "ans": 0, "fb_en": "Step 11 (*) states that for brands requiring removal of the end cap to prime, you must maintain its sterility and recap the end after filling.", "fb_ar": "تنص الخطوة 11 (*) على الحفاظ على تعقيم الغطاء الطرفي للأنبوب عند إزالته للتفريغ وإعادة تركيبه بعد امتلاء الأنبوب بالمحلول."}, {"id": 19, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "hard", "q": "A nurse notices a discrepancy between the IV solution listed on the MAR/CMAR and the physician's written medical order. What is the correct immediate action?", "opts": ["Clarify any inconsistencies before preparing or hanging the intravenous fluid", "Hang the solution listed on the MAR/CMAR since it is newer", "Hang normal saline temporarily until the next morning shift rounds", "Ask the patient which fluid they received during their last admission"], "ans": 0, "fb_en": "Step 1 explicitly requires verifying the IV solution order on the MAR/CMAR with the medical order and clarifying any inconsistencies.", "fb_ar": "تنص الخطوة 1 صراحة على التحقق من تطابق أمر المحلول بين سجل الدواء والأمر الطبي وتوضيح أي تعارض قبل التحضير."}, {"id": 20, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "hard", "q": "Which of the following sets correctly identifies the four critical steps marked with an asterisk (*) in the IV Fluid Preparation & Administration checklist?", "opts": ["Comparing label to MAR, aseptic opening, spiking container, and priming tubing", "Closing curtains, gathering equipment, squeezing drip chamber, and lowering bed", "Checking expiration date, asking allergies, flushing access, and removing gloves", "Calculating flow rate, labeling bag, looping tubing, and final documentation"], "ans": 0, "fb_en": "The asterisked (*) critical steps are Step 4 (compare label with MAR/CMAR), Step 7 (aseptic technique), Step 9 (spiking container), and Step 11 (priming tubing).", "fb_ar": "الخطوات الحرجة المميزة بعلامة (*) هي الخطوة 4 (مقارنة الملصق)، 7 (التعقيم)، 9 (إدخال الإبرة بالكيس)، و11 (تفريغ الهواء من الأنبوب)."}, {"id": 21, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "hard", "q": "Before connecting the primed IV administration set to the peripheral venous access end cap, which exact sequence of actions ensures patency and prevents infection?", "opts": ["Cleanse access with antimicrobial swab, then flush with 3 mL normal saline", "Flush access with 3 mL saline, then apply nonallergenic tape first", "Open the roller clamp fully, then wipe the skin with soap", "Remove the gloves first, then cleanse the access with dry cotton"], "ans": 0, "fb_en": "Steps 12 and 13 require cleansing the peripheral access with an antimicrobial swab first, followed by checking patency with 3 mL of normal saline.", "fb_ar": "تتطلب الخطوتان 12 و13 تنظيف المدخل الوريدي بمسحة مطهرة أولاً، ثم التحقق من السالكية بحقنة 3 مل محلول ملحي."}, {"id": 22, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "hard", "q": "What tool does the nurse complete and apply directly to the IV container alongside the patient label to help visually monitor the expected infusion progress?", "opts": ["A time strip for the infusion applied to the IV container", "A color-coded allergy wristband wrapped around the drip chamber", "A plastic biohazard sticker placed over the spike entry port", "A numeric pain scale card taped to the roller clamp"], "ans": 0, "fb_en": "Step 6 specifies: 'Complete a time strip for the infusion and apply to IV container.'", "fb_ar": "تنص الخطوة 6 على إكمال شريط التوقيت (Time strip) الخاص بالتسريب ووضعه على كيس المحلول الوريدي."}, {"id": 23, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "hard", "q": "When wrapping up the IV administration procedure, what exact sequence of safety and comfort measures must the nurse complete before proceeding to final documentation?", "opts": ["Remove equipment, position comfortably, lower bed, perform hand hygiene, monitor at 30 minutes", "Document first, turn off room lights, leave equipment beside the bed", "Remove IV securement device, raise bed height, disconnect administration set", "Close roller clamp, ask patient to stand, return to nurse station"], "ans": 0, "fb_en": "Steps 18–20 require removing equipment, positioning comfortably, lowering the bed, hand hygiene, checking at 30 minutes and hourly, and documenting.", "fb_ar": "تشمل الخطوات 18–20 إزالة المعدات، إراحة المريض، خفض السرير، نظافة اليدين، المتابعة بعد 30 دقيقة ثم كل ساعة، والتوثيق."}, {"id": 24, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "hard", "q": "At which precise moment during the IV connection process should the nurse remove gloves according to the Intravenous Fluid Preparation & Administration procedural checklist?", "opts": ["After looping the tubing near the entry site and anchoring with tape", "Immediately before cleansing the peripheral venous access with antimicrobial swab", "Before inverting the IV container and inserting the administration spike", "After completing the final 30-minute infiltration assessment and documentation"], "ans": 0, "fb_en": "Step 14 ends with anchoring the looped tubing with nonallergenic tape and then removing gloves.", "fb_ar": "تنتهي الخطوة 14 بتثبيت الأنبوب الملفوف بشريط غير مسبب للحساسية ثم نزع القفازات."}, {"id": 25, "topic": "iv", "topicName": "IV Fluid Preparation", "difficulty": "hard", "q": "Why must the nurse inquire specifically about the purpose of the IV administration and any ordered medications during Step 1 of the procedure?", "opts": ["To safely verify order appropriateness and anticipate therapeutic effects or monitoring needs", "To calculate the exact hospital billing charge for the patient's insurance", "To determine whether the patient should be placed on bed rest", "To choose the brand color of the nonallergenic tape for dressing"], "ans": 0, "fb_en": "Step 1 mandates knowing the purpose of the IV administration and medications if ordered alongside verifying orders and checking allergies.", "fb_ar": "تلزم الخطوة 1 الممرض بمعرفة الغرض من المحلول الوريدي والأدوية الموصوفة لضمان سلامة الإعطاء والمتابعة."}, {"id": 26, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "easy", "q": "How long should the nurse tell the patient that a standard 12-lead electrocardiogram (ECG) recording test typically takes to complete at the bedside?", "opts": ["About 5 minutes from setup to completion", "About 30 minutes of continuous electrical monitoring", "About 60 minutes while walking beside the bed", "About 15 seconds while holding a deep breath"], "ans": 0, "fb_en": "Step 5 instructs telling the patient that the 12-lead ECG test typically takes about 5 minutes.", "fb_ar": "تنص الخطوة 5 على إخبار المريض أن فحص تخطيط القلب (ECG) يستغرق عادةً حوالي 5 دقائق."}, {"id": 27, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "easy", "q": "When reassuring an anxious patient before starting a 12-lead ECG, what important fact about electrical current must the nurse clearly emphasize?", "opts": ["No electrical current will enter the patient's body during the test", "Only a very small mild shock enters the chest during recording", "Electrical current passes briefly from the right arm to left leg", "The machine delivers painless pulses to stimulate the heart rhythm"], "ans": 0, "fb_en": "Step 5 states to emphasize that the test records the heart's electrical activity and no electrical current will enter his or her body.", "fb_ar": "تنص الخطوة 5 على التأكيد للمريض بأن الفحص يسجل النشاط الكهربائي للقلب وأنه لن يدخل أي تيار كهربائي إلى جسمه."}, {"id": 28, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "easy", "q": "What is the standard paper speed setting required on the ECG machine after applying all leads and before pressing the AUTO recording button?", "opts": ["Standard 25 mm/second with the machine set to full voltage", "Standard 50 mm/second with the machine set to half voltage", "Standard 10 mm/second with the machine set to zero voltage", "Standard 100 mm/second with the machine set to double voltage"], "ans": 0, "fb_en": "Step 15 requires ensuring the paper speed selector is set to the standard 25 mm/second and the machine is set to full voltage.", "fb_ar": "تتطلب الخطوة 15 التأكد من ضبط سرعة الورق على المعدل القياسي 25 ملم/ثانية والجهاز على الجهد الكامل (Full voltage)."}, {"id": 29, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "easy", "q": "According to the ECG checklist, which color-coded limb lead wire (RA) is connected to the electrode placed on the patient's right arm?", "opts": ["The white or RA lead wire goes to the right arm", "The black or LA lead wire goes to the right arm", "The green or RL lead wire goes to the right arm", "The red or LL lead wire goes to the right arm"], "ans": 0, "fb_en": "Step 11 states: white or RA lead goes to the right arm; black/LA to left arm; green/RL to right leg; red/LL to left leg.", "fb_ar": "تنص الخطوة 11 على أن السلك الأبيض (RA) يوضع على الذراع اليمنى."}, {"id": 30, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "easy", "q": "Which exact anatomical color-coded limb lead wire (RL) is attached to the disposable electrode placed on the patient's right leg during ECG setup?", "opts": ["The green or RL lead wire goes to the right leg", "The white or RA lead wire goes to the right leg", "The red or LL lead wire goes to the right leg", "The brown V1 lead wire goes to the right leg"], "ans": 0, "fb_en": "Step 11 specifies that the green or RL lead connects to the right leg electrode.", "fb_ar": "تحدد الخطوة 11 أن السلك الأخضر (RL) يوضع على الساق اليمنى."}, {"id": 31, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "easy", "q": "What should the nurse ask the patient to do immediately before pressing the AUTO button to ensure a clear, artifact-free 12-lead ECG tracing?", "opts": ["Relax, breathe normally, lie still, and do not talk", "Hold a deep breath, clench fists tightly, and close eyes", "Cough three times deeply and turn onto the left side", "Speak aloud slowly while moving the feet up and down"], "ans": 0, "fb_en": "Step 17 instructs asking the patient to relax, breathe normally, lie still, and not to talk while recording the ECG.", "fb_ar": "تنص الخطوة 17 على الطلب من المريض الاسترخاء، التنفس بشكل طبيعي، الاستلقاء بهدوء، وعدم الكلام أثناء التسجيل."}, {"id": 32, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "easy", "q": "In which body position should the patient lie in the center of the bed when preparing to obtain a standard 12-lead electrocardiogram?", "opts": ["Supine in the center of the bed with arms at sides", "Prone face down with arms folded tightly under the chest", "Standing upright with feet touching the hospital room wall", "Trendelenburg position with legs elevated above heart level"], "ans": 0, "fb_en": "Step 8 directs having the patient lie supine in the center of the bed with the arms at the sides.", "fb_ar": "توجيهات الخطوة 8 تنص على استلقاء المريض على ظهره (Supine) في منتصف السرير مع وضع ذراعيه بجانبيه."}, {"id": 33, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "easy", "q": "What specific allergy question must the nurse ask the patient while explaining the 12-lead ECG procedure prior to applying the disposable electrodes?", "opts": ["Ask the patient about any allergies to adhesive products", "Ask the patient about any allergies to oral penicillin tablets", "Ask the patient about any allergies to iodinated contrast dye", "Ask the patient about any allergies to latex surgical drains"], "ans": 0, "fb_en": "Step 5 requires asking the patient about allergies to adhesive, as appropriate, before applying self-sticking electrodes.", "fb_ar": "تنص الخطوة 5 على سؤال المريض عن أي حساسية تجاه المواد اللاصقة (Adhesive) قبل وضع الأقطاب."}, {"id": 34, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "If a selected electrode placement site on the patient's chest is excessively hairy, what is the correct hair removal technique specified in the checklist?", "opts": ["Clip the excess hair carefully; do not shave the hair", "Shave the entire chest completely using a disposable razor", "Apply thick adhesive tape and pull the hair out quickly", "Place the electrode directly on top of the thick hair"], "ans": 0, "fb_en": "Step 10 clearly states: 'If an area is excessively hairy, clip the hair. Do not shave hair.'", "fb_ar": "تنص الخطوة 10 بوضوح على قص الشعر الزائد (Clip) وعدم حلقه (Do not shave)."}, {"id": 35, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "What specific anatomical landmark is used to correctly place precordial chest electrode V1 when performing a standard 12-lead ECG examination?", "opts": ["Fourth intercostal space at the right sternal border", "Fourth intercostal space at the left sternal border", "Fifth intercostal space at the left midclavicular line", "Fifth intercostal space at the left midaxillary line"], "ans": 0, "fb_en": "Step 13 defines V1 as the fourth intercostal space at the right sternal border.", "fb_ar": "تحدد الخطوة 13 موقع القطب V1 في الفراغ الوربي الرابع عند الحافة اليمنى لعظم القص."}, {"id": 36, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "Where must the nurse place precordial chest electrode V4 according to the anatomical landmarks listed in Step 13 of the ECG checklist?", "opts": ["Fifth intercostal space at the left midclavicular line", "Fourth intercostal space at the right sternal border", "Fifth intercostal space at the anterior axillary line", "Halfway between the locations of V2 and V3 leads"], "ans": 0, "fb_en": "Step 13 places V4 at the fifth intercostal space at the left midclavicular line.", "fb_ar": "يوضع القطب V4 في الفراغ الوربي الخامس عند الخط منتصف الترقوة الأيسر."}, {"id": 37, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "Which exact anatomical site should be used for placing precordial chest electrode V6 so that it properly records lateral cardiac electrical activity?", "opts": ["Fifth intercostal space at the midaxillary line, level with V4", "Fourth intercostal space at the left sternal border", "Fifth intercostal space at the right midclavicular line", "Sixth intercostal space directly beneath the left scapula"], "ans": 0, "fb_en": "Step 13 specifies V6 is placed at the fifth intercostal space at the midaxillary line, level with V4.", "fb_ar": "يوضع القطب V6 في الفراغ الوربي الخامس عند الخط الإبطي الأوسط بمستوى القطب V4."}, {"id": 38, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "How should the nurse clean excess oil or other substances from the skin before applying self-sticking disposable ECG electrodes to ensure good contact?", "opts": ["Clean the skin with soap and water and dry completely", "Apply petroleum jelly lightly to keep the skin lubricated", "Leave the skin moist with alcohol swabs before sticking", "Apply iodine antiseptic solution and allow it to stain"], "ans": 0, "fb_en": "Step 10 instructs cleaning excess oil or other substances from the skin with soap and water and drying it completely.", "fb_ar": "تنص الخطوة 10 على تنظيف الجلد من الزيوت الزائدة بالماء والصابون وتجفيفه تماماً قبل وضع الأقطاب."}, {"id": 39, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "If the bed is too narrow or the patient is shivering or trembling, where should the nurse place the patient's hands to prevent muscle tension?", "opts": ["Place the patient's hands gently under the buttocks", "Place the patient's hands folded tightly across the chest", "Place the patient's hands dangling loosely off the bed", "Place the patient's hands firmly behind the patient's head"], "ans": 0, "fb_en": "Step 8 advises placing the patient's hands under the buttocks if the bed is too narrow or if the patient is shivering/trembling.", "fb_ar": "تنص الخطوة 8 على وضع يدي المريض تحت الأرداف إذا كان السرير ضيقاً أو كان المريض يرتجف لمنع الشد العضلي."}, {"id": 40, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "What direction should the lead connection tab point when positioning the disposable self-sticking electrodes on the patient's lower extremities (legs)?", "opts": ["Position leg electrodes with the lead connection pointing superiorly", "Position leg electrodes with the lead connection pointing inferiorly", "Position leg electrodes with the lead connection pointing posteriorly", "Position leg electrodes with the lead connection pointing medially"], "ans": 0, "fb_en": "Step 11 instructs positioning disposable electrodes on the legs with the lead connection pointing superiorly (upward).", "fb_ar": "تنص الخطوة 11 على وضع أقطاب الساقين بحيث يكون طرف توصيل السلك متجهاً للأعلى (Superiorly)."}, {"id": 41, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "What is the correct recommended height to raise an adjustable bed to while the nurse places electrodes and operates the ECG machine safely?", "opts": ["A comfortable working height, usually elbow height of the caregiver", "The lowest possible position close to the floor surface", "The highest possible position requiring the nurse to reach up", "Exactly waist height of the patient standing beside the bed"], "ans": 0, "fb_en": "Step 7 advises raising the adjustable bed to a comfortable working height, usually elbow height of the caregiver.", "fb_ar": "تنص الخطوة 7 على رفع السرير لمستوى عمل مريح، عادةً عند مستوى مرفق مقدم الرعاية."}, {"id": 42, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "medium", "q": "Which of the following body surface areas should the nurse specifically select and avoid when choosing sites for placing the disposable ECG electrodes?", "opts": ["Select flat, fleshy areas and avoid muscular and bony areas", "Select bony prominences and avoid flat, fleshy tissue areas", "Select thick muscular bellies and avoid flat forearm skin", "Select areas directly over joints and avoid smooth skin"], "ans": 0, "fb_en": "Step 9 states to select flat, fleshy areas on which to place the electrodes and avoid muscular and bony areas.", "fb_ar": "تنص الخطوة 9 على اختيار مناطق مسطحة ولحمية وتجنب المناطق العضلية والعظمية."}, {"id": 43, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "hard", "q": "If any part of the recorded ECG waveform extends beyond the edge of the grid paper, what adjustment and documentation must the nurse perform?", "opts": ["Adjust to half-standardization, repeat tracing, and note adjustment on strip", "Increase paper speed to 50 mm/second and discard first tracing", "Disconnect V1 through V6 leads and record limb leads only", "Switch off the machine power and reschedule the test tomorrow"], "ans": 0, "fb_en": "Step 18 instructs adjusting normal standardization to half-standardization, repeating the ECG, and noting this adjustment on the ECG strip.", "fb_ar": "تنص الخطوة 18 على تعديل المعايرة إلى النصف (Half-standardization) وإعادة التخطيط وتدوين هذا التعديل على الورقة."}, {"id": 44, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "hard", "q": "How should the nurse adapt the limb electrode placement site if the patient has a previously amputated arm or leg on one side?", "opts": ["Choose a flat, fleshy placement site directly on the residual stump", "Omit that limb lead wire completely and leave it unattached", "Place both right and left leg electrodes on the intact leg", "Attach the amputated limb electrode to the patient's lower back"], "ans": 0, "fb_en": "Step 9 explicitly states: 'If the patient has an amputated limb, choose a site on the stump.'", "fb_ar": "تنص الخطوة 9 صراحة: إذا كان لدى المريض طرف مبتور، اختر موقعاً على الجزء المتبقي من الطرف (Stump)."}, {"id": 45, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "hard", "q": "Which exact combination of data must be manually labeled on the ECG strip if patient information was not entered electronically into the machine?", "opts": ["Name, date of birth, location, date/time, and symptoms during recording", "Room temperature, nurse shift code, and physician pager number", "Blood pressure value, oxygen saturation, and urine output volume", "Admission diagnosis only, without date, time, or symptom notes"], "ans": 0, "fb_en": "Step 21 requires labeling the ECG with patient's name, date of birth, location, date and time of recording, and relevant info such as symptoms.", "fb_ar": "تتطلب الخطوة 21 تدوين اسم المريض وتاريخ الميلاد والموقع وتاريخ ووقت التسجيل وأي أعراض حدثت أثناء الفحص."}, {"id": 46, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "hard", "q": "Which precordial chest electrode is accurately positioned halfway between two other leads according to the exact sequence defined in Step 13?", "opts": ["V3 is placed halfway between V2 and V4 positions", "V1 is placed halfway between V2 and V3 positions", "V4 is placed halfway between V1 and V2 positions", "V6 is placed halfway between V3 and V5 positions"], "ans": 0, "fb_en": "Step 13 places V3 halfway between V2 and V4 (and V5 halfway between V4 and V6).", "fb_ar": "يوضع القطب V3 في المنتصف تماماً بين موقعي القطبين V2 و V4."}, {"id": 47, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "hard", "q": "Why must the nurse make sure the patient's feet do not touch the bed's footboard during positioning for a 12-lead ECG recording?", "opts": ["To prevent electrical interference and unwanted muscle tension artifacts on tracing", "To allow easier visualization of the disposable leg electrode colors", "To improve venous return from the lower extremities during rest", "To prevent pressure ulcers from forming on the patient's heels"], "ans": 0, "fb_en": "Step 8 emphasizes relaxing arms/legs and ensuring feet do not touch the footboard to prevent muscle tension and interference.", "fb_ar": "تؤكد الخطوة 8 على عدم ملامسة القدمين للوح السفلي للسرير لتجنب الشد العضلي والتشويش في التخطيط."}, {"id": 48, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "hard", "q": "When pressing the AUTO button on a standard 12-lead ECG machine, how many consecutive leads does the machine automatically record simultaneously?", "opts": ["It records 3 consecutive leads simultaneously across all 12 leads", "It records 1 single lead at a time in 12 minutes", "It records 6 consecutive leads simultaneously on two paper rolls", "It records all 12 leads on one single overlapping baseline"], "ans": 0, "fb_en": "Step 18 notes that pressing AUTO records all 12 leads automatically, recording 3 consecutive leads simultaneously.", "fb_ar": "تشير الخطوة 18 إلى أن زر AUTO يسجل الـ 12 قطباً تلقائياً بمعدل 3 أقطاب متتالية في وقت واحد."}, {"id": 49, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "hard", "q": "After the 12-lead ECG recording is finished and electrodes are removed, what should the nurse use if sticky adhesive residue remains on the skin?", "opts": ["Use adhesive remover to gently clean sticky residue from skin", "Scrub the skin vigorously with a dry rough gauze sponge", "Leave the sticky residue on until the patient's next bath", "Apply acetone nail polish remover directly onto the chest skin"], "ans": 0, "fb_en": "Step 19 states to remove electrodes and clean the patient's skin, if necessary, with adhesive remover for sticky residue.", "fb_ar": "تنص الخطوة 19 على إزالة الأقطاب وتنظيف الجلد بمزيل المواد اللاصقة (Adhesive remover) عند وجود بقايا لزجة."}, {"id": 50, "topic": "ecg", "topicName": "Obtaining an ECG", "difficulty": "hard", "q": "Which color-coding applies to all six precordial chest lead wires (V1 through V6) to distinguish them from the four standard limb leads?", "opts": ["Brown color coding applies to precordial V1 to V6 leads", "Yellow color coding applies to precordial V1 to V6 leads", "Purple color coding applies to precordial V1 to V6 leads", "Silver color coding applies to precordial V1 to V6 leads"], "ans": 0, "fb_en": "Step 13 explicitly identifies: 'The brown or V1 to V6 leads are applied to the chest.'", "fb_ar": "تحدد الخطوة 13 صراحة أن الأسلاك البنية (Brown) من V1 إلى V6 هي المخصصة لمنطقة الصدر."}, {"id": 51, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "easy", "q": "Which of the following is NOT listed as a primary clinical purpose for inserting a peripheral intravenous cannula in the procedural checklist?", "opts": ["To measure continuous arterial blood pressure directly inside the heart", "To administer intravenous fluids and prescribed medications", "To provide parenteral nutrition or transfuse blood products", "To provide a route for diagnostic testing procedures"], "ans": 0, "fb_en": "Section 1 lists purposes as IV fluids/medications, parenteral nutrition, blood product transfusion, diagnostic testing, and others.", "fb_ar": "يعدد القسم الأول الأغراض كإعطاء السوائل والأدوية والتغذية الوريدية ونقل الدم والفحوصات التشخيصية."}, {"id": 52, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "easy", "q": "How far above the proposed peripheral cannula insertion site should the nurse apply the tourniquet to adequately dilate the veins for assessment?", "opts": ["About 10 to 15 cm above the proposed insertion site", "About 1 to 2 cm above the proposed insertion site", "About 30 to 40 cm above the proposed insertion site", "Directly over the proposed venipuncture insertion site itself"], "ans": 0, "fb_en": "Step 5 and Step 9 specify applying the tourniquet 10 to 15 cm above the proposed/anticipated insertion site.", "fb_ar": "تحدد الخطوتان 5 و9 ربط الضاغط (Tourniquet) على مسافة 10 إلى 15 سم فوق موقع الإدخال المقترح."}, {"id": 53, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "easy", "q": "What is the maximum allowable time that a tourniquet should ever remain tied on a patient's extremity during peripheral cannula insertion?", "opts": ["Never leave the tourniquet on for over 2 minutes", "Never leave the tourniquet on for over 5 minutes", "Never leave the tourniquet on for over 10 minutes", "Never leave the tourniquet on for over 30 seconds"], "ans": 0, "fb_en": "Steps 7 and 16 state: 'Note; never leave the tourniquet on for over 2 minutes.'", "fb_ar": "تؤكد الخطوتان 7 و16 على ملاحظة: عدم ترك الضاغط (Tourniquet) مربوطاً لأكثر من دقيقتين أبداً."}, {"id": 54, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "easy", "q": "When selecting an appropriate vein for peripheral cannula insertion, which anatomical direction and vein characteristics should the nurse prioritize?", "opts": ["Start distal to proximal; choose straight, long, immobile veins", "Start proximal to distal; choose tortuous, short, rolling veins", "Start at the antecubital fossa; choose deep pulsating arteries", "Choose veins near joint creases with poor surrounding circulation"], "ans": 0, "fb_en": "Step 6b states: 'Choose vein start from distal to proximal area that is straight, long, and immobile.'", "fb_ar": "تنص الخطوة 6ب على اختيار وريد بالبدء من المنطقة البعيدة إلى القريبة ويكون مستقيماً وطويلاً وثابتاً."}, {"id": 55, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "easy", "q": "What volume and type of solution should the nurse use to flush a newly inserted peripheral cannula to confirm patency after needle removal?", "opts": ["2 to 3 cc of distilled water or normal saline", "10 to 15 cc of five percent dextrose solution", "5 cc of concentrated potassium chloride solution", "1 cc of undiluted heparin sodium solution"], "ans": 0, "fb_en": "Step 18 instructs flushing the cannula with a syringe filled with 2 to 3 cc of distilled water or normal saline.", "fb_ar": "تنص الخطوة 18 على غسل القسطرة (Flushing) بمحقنة تحتوي على 2 إلى 3 سم مكعب من الماء المقطر أو المحلول الملحي."}, {"id": 56, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "easy", "q": "Which critical information must the nurse write directly on the cannula dressing after securing the newly inserted peripheral intravenous catheter?", "opts": ["The date and time of the cannula insertion", "The patient's total body weight and blood group", "The exact cost and brand name of the dressing", "The physician's signature and room telephone extension"], "ans": 0, "fb_en": "Step 21 directs the nurse to write the date and time of insertion on the cannula dressing.", "fb_ar": "تنص الخطوة 21 على كتابة تاريخ ووقت الإدخال مباشرة على ضمادة القسطرة."}, {"id": 57, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "easy", "q": "What visual sign confirms to the nurse that the needle bevel has successfully entered the vein during peripheral cannula insertion?", "opts": ["Observing a flashback of blood entering into the catheter", "Hearing a sharp clicking sound inside the patient's arm", "Seeing the skin around the site swell up immediately", "Feeling the needle hit resistance against the underlying bone"], "ans": 0, "fb_en": "Step 14 states: 'Observe for flashback of blood into catheter, indicating that bevel of needle has entered vein.'", "fb_ar": "تنص الخطوة 14 على مراقبة ارتجاع الدم (Flashback) داخل القسطرة كدليل على دخول مشطوف الإبرة إلى الوريد."}, {"id": 58, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "easy", "q": "What should the nurse warn the patient about immediately before piercing the skin with the cannula needle bevel facing upward?", "opts": ["Warn the patient to expect a sharp stick sensation", "Warn the patient that the procedure causes prolonged numbness", "Warn the patient to hold their breath for one minute", "Warn the patient to make a tight fist very quickly"], "ans": 0, "fb_en": "Step 12 instructs: 'Warn patient to sharp stick. Hold cannula with needle bevel up.'", "fb_ar": "تنص الخطوة 12 على تحذير المريض من وخزة حادة وإمساك القسطرة بحيث تكون فتحة الإبرة (Bevel) للأعلى."}, {"id": 59, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "How should the nurse cleanse the intended cannula insertion site with an alcohol swab prior to reapplying the tourniquet for venipuncture?", "opts": ["Circular motion from central to peripheral, then let it dry", "Straight back-and-forth motion starting from outer edges inward", "Circular motion from peripheral to central, then blow dry", "Dab the site once quickly and insert while still wet"], "ans": 0, "fb_en": "Step 8 (*) mandates cleaning the site with alcohol in a circular motion from central to peripheral and letting it dry.", "fb_ar": "تنص الخطوة 8 (*) على تنظيف الموقع بالكحول بحركة دائرية من المركز إلى الأطراف وتركه ليجف."}, {"id": 60, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "After reapplying the tourniquet 10 to 15 cm above the cleaned insertion site, what circulatory check must the nurse immediately perform?", "opts": ["Check the presence of a pulse distal to the tourniquet", "Measure the capillary refill time on the opposite foot", "Inspect the patient's earlobes for signs of cyanosis", "Listen for a bruit over the patient's brachial vein"], "ans": 0, "fb_en": "Step 9 requires reapplying the tourniquet 10 to 15 cm above the site and checking the presence of a pulse distal to the tourniquet.", "fb_ar": "تتطلب الخطوة 9 إعادة ربط الضاغط والتحقق من وجود النبض أسفل (Distal to) الضاغط."}, {"id": 61, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "Where should the nurse place the thumb of the non-dominant hand to properly anchor the vein before performing peripheral cannula venipuncture?", "opts": ["4 to 5 cm distal to the site, stretching skin gently", "4 to 5 cm proximal to the site, pressing deeply", "Directly on top of the cleaned puncture point itself", "Over the tourniquet band to keep it tightly secured"], "ans": 0, "fb_en": "Step 11 instructs placing the thumb over the vein 4–5 cm distal to the site and gently stretching skin against insertion direction.", "fb_ar": "تنص الخطوة 11 على تثبيت الوريد بوضع الإبهام على بعد 4–5 سم أسفل الموقع وشد الجلد بلطف بعكس اتجاه الإدخال."}, {"id": 62, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "At what initial insertion angle should the nurse align the cannula on top of the vein when piercing the skin prior to decreasing the angle?", "opts": ["At a 10 to 30 degree angle depending on vein depth", "At a 45 to 60 degree angle straight down into tissue", "At a 90 degree perpendicular angle directly over the vein", "At a 0 degree flat angle sliding along the epidermis"], "ans": 0, "fb_en": "Step 12 specifies aligning the catheter on top of the vein at a 10 to 30 degree angle, depending on the depth of the vein.", "fb_ar": "تحدد الخطوة 12 محاذاة القسطرة بزاوية 10 إلى 30 درجة حسب عمق الوريد عند اختراق الجلد."}, {"id": 63, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "After observing blood flashback into the catheter, how far should the nurse advance the cannula into the vein before sliding the catheter off?", "opts": ["Advance the cannula approximately 0.6 cm into the vein", "Advance the cannula approximately 3.5 cm into the vein", "Advance the cannula approximately 5.0 cm into the vein", "Do not advance the cannula any further after flashback"], "ans": 0, "fb_en": "Step 14 directs advancing the cannula approximately 0.6 cm into the vein after successful venipuncture and blood flashback.", "fb_ar": "تنص الخطوة 14 على دفع القسطرة مسافة تقارب 0.6 سم داخل الوريد بعد ظهور ارتجاع الدم."}, {"id": 64, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "Which critical safety rule must be strictly obeyed when sliding the plastic catheter over the needle hub into the patient's vein?", "opts": ["Never reinsert the needle into the catheter or pull catheter back", "Always twist the needle fully 360 degrees inside the catheter", "Pull the catheter completely out halfway before advancing again", "Release the pressure over the vein while withdrawing the needle"], "ans": 0, "fb_en": "Step 15 warns: 'Never reinsert needle into plastic catheter or pull the catheter back into needle.'", "fb_ar": "تحذر الخطوة 15: لا تُعد إدخال الإبرة داخل القسطرة البلاستيكية ولا تسحب القسطرة للخلف داخل الإبرة."}, {"id": 65, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "What immediate action must the nurse perform with the other hand just before completely withdrawing the steel needle from the cannula hub?", "opts": ["Apply pressure above the insertion site to prevent blood leakage", "Tighten the tourniquet further to hold the vein completely still", "Flush the needle lumen with 2 cc of distilled water", "Apply adhesive tape directly over the sharp needle tip"], "ans": 0, "fb_en": "Step 17 requires applying pressure above the insertion site, then removing the needle completely and covering the cannula.", "fb_ar": "تتطلب الخطوة 17 الضغط فوق موقع الإدخال ثم سحب الإبرة بالكامل وتغطية القسطرة."}, {"id": 66, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "When assessing the patient before selecting cannula equipment, what three specific items should the nurse evaluate during Step 2 Assessment?", "opts": ["Vein/site/extremity, cannula size needed, and patient's general condition", "Room lighting, bed height, and distance to the sharps bin", "Patient's diet history, allergy to peanuts, and daily fluid intake", "Physician's schedule, pharmacy stock, and insurance authorization"], "ans": 0, "fb_en": "Section 2 Assessment covers assessing the vein/site/extremity, determining cannula size, and assessing patient's general condition including purpose.", "fb_ar": "يشمل التقييم في القسم 2 تقييم الوريد والموقع والطرف، تحديد حجم القسطرة، وتقييم الحالة العامة للمريض."}, {"id": 67, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "medium", "q": "What should the nurse do with the tourniquet immediately after selecting an appropriate vein and before cleansing the site with alcohol?", "opts": ["Release the tourniquet for site preparation before cleansing", "Keep the tourniquet tightly tied throughout the drying time", "Move the tourniquet down closer to the wrist joint", "Discard the tourniquet immediately into the biohazard bag"], "ans": 0, "fb_en": "Step 7 instructs releasing the tourniquet for site preparation and never leaving it on for over 2 minutes.", "fb_ar": "تنص الخطوة 7 على فك الضاغط لتحضير الموقع وعدم تركه لأكثر من دقيقتين."}, {"id": 68, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "hard", "q": "Why does the cannula checklist instruct piercing the skin at a 10 to 30 degree angle and then decreasing the angle nearly parallel before entering the vein?", "opts": ["To reach the vein smoothly without puncturing through the posterior wall", "To maximize patient comfort by avoiding all sensory nerve endings", "To allow the blood flashback to appear more slowly inside hub", "To ensure the catheter tip lodges safely against the vein valve"], "ans": 0, "fb_en": "Steps 12–13 describe piercing skin at 10–30° to reach but not penetrate the vein, then decreasing angle nearly parallel to enter cleanly.", "fb_ar": "تشرح الخطوتان 12–13 اختراق الجلد بزاوية 10–30 درجة دون ثقب الوريد، ثم خفض الزاوية لموازاة الجلد لدخول الوريد بأمان."}, {"id": 69, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "hard", "q": "In the Administering a Cannula checklist, which two specific steps are explicitly highlighted with an asterisk (*) as critical points?", "opts": ["Cleaning site with alcohol circularly and opening cannula maintaining sterility", "Applying the tourniquet and flushing cannula with normal saline", "Warning the patient of sharp stick and lowering the bed", "Securing cannula with tape and writing date/time on dressing"], "ans": 0, "fb_en": "Step 8 (* Clean site with alcohol from central to peripheral, let dry) and Step 10 (* Open cannula and check it, maintain sterility) are marked as critical points.", "fb_ar": "الخطوتان الحرجتان المميزتان بعلامة (*) هما الخطوة 8 (التنظيف بالكحول) والخطوة 10 (فتح القسطرة والحفاظ على التعقيم)."}, {"id": 70, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "hard", "q": "Which exact sequence immediately follows observing flashback and advancing the cannula 0.6 cm during a standard peripheral IV insertion?", "opts": ["Slide catheter over needle, remove cover and tourniquet, press and remove needle", "Remove tourniquet first, flush catheter with saline, then pull needle out", "Apply tape over cannula, release tourniquet, then remove needle completely", "Remove gloves immediately, cover cannula, then write date on dressing"], "ans": 0, "fb_en": "Steps 15–17 sequence: slide catheter over needle (15), remove cover and tourniquet (16), apply pressure above site, remove needle completely, and cover cannula (17).", "fb_ar": "التسلسل الصحيح هو: تمرير القسطرة فوق الإبرة (15)، إزالة الغطاء والضاغط (16)، الضغط فوق الموقع وإزالة الإبرة وتغطية القسطرة (17)."}, {"id": 71, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "hard", "q": "If a nurse fails to maintain sterility when opening and inspecting the cannula in Step 10, what clinical hazard is directly increased for the patient?", "opts": ["Risk of introducing local or bloodstream infection at the puncture site", "Risk of causing severe arterial spasm inside the upper arm", "Risk of inaccurate laboratory electrolyte readings during blood draw", "Risk of causing the tourniquet to snap during vein dilation"], "ans": 0, "fb_en": "Step 10 (*) emphasizes opening the cannula, checking it, and maintaining sterility to prevent infection during direct vascular entry.", "fb_ar": "تشدد الخطوة 10 (*) على الحفاظ على التعقيم عند فتح القسطرة وفحصها لمنع انتقال العدوى إلى مجرى الدم."}, {"id": 72, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "hard", "q": "At which exact point during the cannula insertion procedure should the nurse remove disposable gloves before securing the cannula with tape or dressing?", "opts": ["Immediately after flushing the cannula with 2–3 cc saline/water", "Immediately before anchoring the vein with the non-dominant thumb", "Immediately before removing the steel needle from the catheter", "Immediately after washing hands and returning equipment to storage"], "ans": 0, "fb_en": "Step 18 is flushing the cannula; Step 19 is removing gloves; Step 20 is securing the cannula by tape or dressing.", "fb_ar": "تأتي الخطوة 19 (نزع القفازات) مباشرة بعد غسل القسطرة في الخطوة 18 وقبل تثبيتها بالضمادة في الخطوة 20."}, {"id": 73, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "hard", "q": "Why might a nurse choose a vein on the patient's non-dominant hand with good circulation rather than an area with scars or complications?", "opts": ["To ensure successful cannulation while minimizing complications and preserving patient function", "Because dominant hands always have smaller and deeper peripheral veins", "Because tourniquets can only be safely applied to non-dominant arms", "Because alcohol swabs dry much faster on non-dominant arm skin"], "ans": 0, "fb_en": "Step 6a instructs choosing a hand without complication and with good circulation for safe, effective cannulation.", "fb_ar": "تنص الخطوة 6أ على اختيار يد خالية من المضاعفات وذات دورة دموية جيدة."}, {"id": 74, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "hard", "q": "What is the risk if a nurse mistakenly reinserts the steel needle back into the plastic catheter while attempting to advance the cannula?", "opts": ["It can shear or sever the plastic catheter, causing catheter embolism", "It causes the alcohol swab solution to evaporate too quickly", "It blocks the vein valve permanently without risking catheter breakage", "It lowers the patient's distal radial pulse pressure permanently"], "ans": 0, "fb_en": "Step 15 strictly forbids reinserting the needle into the plastic catheter or pulling the catheter back into the needle.", "fb_ar": "تحذر الخطوة 15 بشدة من إعادة إدخال الإبرة داخل القسطرة البلاستيكية لأن ذلك قد يمزقها أو يقطعها."}, {"id": 75, "topic": "cannula", "topicName": "Administering a Cannula", "difficulty": "hard", "q": "Which patient-centered closing actions complete Steps 22 through 25 after the nurse writes the insertion date and time on the cannula dressing?", "opts": ["Wash hands, assess patient comfort, return equipment, and complete documentation", "Document first, leave used syringe on bed, then check comfort", "Remove the tourniquet, wash hands, then leave the room quietly", "Reapply alcohol swab over dressing, return equipment, then chart"], "ans": 0, "fb_en": "Steps 22–25 are: wash hands (22), assess patient's level of comfort (23), return equipment (24), and documentation (25).", "fb_ar": "الخطوات 22–25 هي: غسل اليدين، تقييم راحة المريض، إرجاع المعدات، والتوثيق."}, {"id": 76, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "easy", "q": "What needle gauge size is recommended when gathering necessary supplies to collect a routine venous blood sample using a syringe?", "opts": ["Needle gauge 22 or less after checking expiration dates", "Needle gauge 28 or smaller for deep antecubital veins", "Needle gauge 14 or larger to speed blood withdrawal", "Any sterile needle size regardless of product expiration date"], "ans": 0, "fb_en": "Step 2 lists gathering a needle of gauge 22 or less and checking product expiration dates.", "fb_ar": "تتضمن الخطوة 2 جمع إبر بقياس 22 أو أصغر رقماً (Gauge 22 or less) مع فحص تاريخ الصلاحية."}, {"id": 77, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "easy", "q": "Which three larger antecubital veins are most frequently selected when performing venipuncture to collect a routine venous blood sample?", "opts": ["Median cubital, basilic, and cephalic veins of the arm", "Femoral, popliteal, and dorsalis pedis veins of the leg", "Radial, ulnar, and brachial vessels of the inner wrist", "External jugular, subclavian, and temporal veins of the neck"], "ans": 0, "fb_en": "Step 9 states that the larger median cubital, basilic, and cephalic veins are most frequently used.", "fb_ar": "تذكر الخطوة 9 أن الأوردة الأكبر والأكثر استخداماً هي: Median cubital و Basilic و Cephalic."}, {"id": 78, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "easy", "q": "How far above the intended blood collection site should the nurse apply the tourniquet before performing venipuncture with a syringe?", "opts": ["3 to 4 inches above the selected collection site", "10 to 12 inches above the selected collection site", "0.5 to 1 inch above the selected collection site", "Directly around the patient's wrist below the site"], "ans": 0, "fb_en": "Step 10 (*) directs applying the tourniquet 3–4 inches above the collection site.", "fb_ar": "تنص الخطوة 10 (*) على ربط الضاغط (Tourniquet) على مسافة 3–4 بوصات فوق موقع السحب."}, {"id": 79, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "easy", "q": "What is the maximum time a tourniquet may remain continuously tied on the arm during routine venous blood sample collection?", "opts": ["Never leave the tourniquet on for over 1 minute", "Never leave the tourniquet on for over 5 minutes", "Never leave the tourniquet on for over 3 minutes", "Never leave the tourniquet on for over 10 minutes"], "ans": 0, "fb_en": "Step 10 (*) warns: 'Never leave the tourniquet on for over 1 minute.'", "fb_ar": "تحذر الخطوة 10 (*): لا تترك الضاغط (Tourniquet) مربوطاً لأكثر من دقيقة واحدة أبداً."}, {"id": 80, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "easy", "q": "At what angle should the nurse swiftly enter the selected vein when performing venipuncture using a syringe with the bevel up?", "opts": ["Enter the vein swiftly at a 30 degree angle", "Enter the vein swiftly at a 60 degree angle", "Enter the vein swiftly at a 90 degree angle", "Enter the vein swiftly at a 5 degree angle"], "ans": 0, "fb_en": "Step 16 specifies: 'Enter the vein swiftly at a 30 degree angle.'", "fb_ar": "تحدد الخطوة 16 دخول الوريد بسرعة بزاوية 30 درجة."}, {"id": 81, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "easy", "q": "For at least how long should the nurse ask the patient to apply direct pressure to the gauze pad after needle removal?", "opts": ["Apply pressure to the gauze for at least 2 minutes", "Apply pressure to the gauze for at least 15 seconds", "Apply pressure to the gauze for at least 10 minutes", "Apply pressure to the gauze for at least 30 seconds"], "ans": 0, "fb_en": "Step 19 instructs asking the patient to apply pressure to the gauze for at least 2 minutes.", "fb_ar": "تنص الخطوة 19 على الطلب من المريض الضغط على الشاش لمدة دقيقتين على الأقل."}, {"id": 82, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "easy", "q": "How many times should the nurse gently invert blood collection tubes that contain an additive to properly prevent specimen coagulation?", "opts": ["Gently invert additive-containing tubes 5 to 8 times", "Shake additive-containing tubes vigorously 20 to 30 times", "Invert additive-containing tubes only 1 single time", "Never invert or tilt tubes containing any chemical additive"], "ans": 0, "fb_en": "Step 21 states: 'Gently invert tubes containing an additive 5–8 times to prevent coagulation.'", "fb_ar": "تنص الخطوة 21 على قلب الأنابيب التي تحتوي على مواد مضافة بلطف 5–8 مرات لمنع التخثر."}, {"id": 83, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "easy", "q": "What type of antiseptic wipe is specifically listed in the venipuncture supply checklist for cleansing the skin puncture site prior to draw?", "opts": ["Packaged 70% alcohol wipes allowing skin to dry", "Concentrated hydrogen peroxide poured over cotton balls", "Warm soapy water on a reusable cloth towel", "Dry sterile 2x2 gauze without any antiseptic liquid"], "ans": 0, "fb_en": "Step 2 and Step 11 specify packaged 70% alcohol wipes/pads for cleaning the puncture site.", "fb_ar": "تحدد الخطوتان 2 و11 استخدام مسحات الكحول المعبأة بنسبة 70% لتنظيف موقع السحب."}, {"id": 84, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "If an intravenous infusion is currently in place on the patient's arm, where is it acceptable to obtain a venous blood sample?", "opts": ["Below the IV site, never above the IV site", "Directly above the IV site in the same vein", "Directly through the rubber tubing of the IV set", "At the exact same puncture point as the IV"], "ans": 0, "fb_en": "Step 9 notes: 'If an IV is in place, samples may be obtained below but NEVER above the IV site.'", "fb_ar": "تنص الخطوة 9 على أنه في حال وجود محلول وريدي يمكن سحب العينة أسفل (Below) موقع المحلول وليس أعلاه (Never above) أبداً."}, {"id": 85, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "How long should the nurse wait after a blood transfusion is completely finished before obtaining a venous blood sample for testing?", "opts": ["Allow 10 to 15 minutes after the transfusion is completed", "Allow 2 to 3 minutes after the transfusion is completed", "Allow 4 to 6 hours after the transfusion is completed", "Draw the sample immediately while the bag is finishing"], "ans": 0, "fb_en": "Step 9 states: 'Allow 10–15 minutes after a transfusion is completed before obtaining a blood sample.'", "fb_ar": "تنص الخطوة 9 على الانتظار لمدة 10–15 دقيقة بعد انتهاء نقل الدم قبل سحب عينة الدم."}, {"id": 86, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "Which exact cleansing pattern and drying rule must be followed when preparing the skin with a 70% alcohol pad in Step 11?", "opts": ["Smooth circular pass outward spiral about 2 inches, let dry", "Straight horizontal wipe across the arm, insert while wet", "Circular spiral from outside inward toward puncture center", "Dab lightly once and fan rapidly with a clipboard"], "ans": 0, "fb_en": "Step 11 (*) directs making a smooth circular pass in an outward spiral about 2 inches away from the vein and allowing skin to dry.", "fb_ar": "تنص الخطوة 11 (*) على المسح بحركة دائرية حلزونية للخارج لمسافة حوالي 2 بوصة وترك الجلد ليجف تماماً."}, {"id": 87, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "When transferring blood drawn with a syringe into the appropriate laboratory test tubes, how should the nurse inject the blood to prevent hemolysis?", "opts": ["Insert needle through rubber stopper and inject slowly into tube", "Push the plunger down rapidly with maximum force into tube", "Squirt the blood onto the tube wall from 2 inches away", "Shake the syringe vigorously before inserting into the rubber stopper"], "ans": 0, "fb_en": "Step 21 directs inserting the needle through the rubber stopper and injecting blood slowly into the tube to prevent hemolysis.", "fb_ar": "تنص الخطوة 21 على إدخال الإبرة عبر السدادة المطاطية وحقن الدم ببطء في الأنبوب لمنع تكسر خلايا الدم (Hemolysis)."}, {"id": 88, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "If a tourniquet is used for preliminary vein selection during venipuncture, what exact interval must pass before reapplying it for the draw?", "opts": ["Release the tourniquet and reapply it after two minutes", "Release the tourniquet and reapply it after ten seconds", "Keep it tied continuously without releasing before the draw", "Release the tourniquet and reapply it after thirty minutes"], "ans": 0, "fb_en": "Step 10 (*) instructs: 'If a tourniquet is used for preliminary vein selection, release it and reapply after two minutes.'", "fb_ar": "تنص الخطوة 10 (*) على فك الضاغط وإعادة ربطه بعد دقيقتين إذا استُخدم للاختيار الأولي للوريد."}, {"id": 89, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "What essential items of information must be verified on the specimen label against the patient's identification before collecting the blood sample?", "opts": ["Name, ID number, collection time, route, and collector's identification", "Patient's age, bed number, room color, and admission weight", "Test cost, laboratory technician name, and physician's home address", "Date of discharge, allergy list, and patient's blood pressure"], "ans": 0, "fb_en": "Step 6 specifies the label includes patient's name, ID number, time collected, route of collection, and ID of the person obtaining the sample.", "fb_ar": "تنص الخطوة 6 على أن يتضمن الملصق اسم المريض ورقم هويته ووقت السحب وطريقة السحب وهوية الشخص الذي سحب العينة."}, {"id": 90, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "After disposing of the used syringe and needle as a unit into a sharps container, where should the labeled specimen tube be placed?", "opts": ["Inside a plastic, sealable biohazard bag for laboratory transport", "Loose inside the nurse's uniform pocket until shift ends", "Wrapped inside a clean cotton towel on the bedside table", "Directly inside the open top of the sharps disposal bin"], "ans": 0, "fb_en": "Step 25 requires placing the labeled container in a plastic, sealable biohazard bag before transporting it.", "fb_ar": "تنص الخطوة 25 على وضع الأنبوب المُلصق داخل كيس بلاستيكي قابل للإغلاق مخصص للمواد الحيوية الخطرة (Biohazard bag)."}, {"id": 91, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "How can a nurse help make the antecubital veins of the patient's arm become more prominent before selecting the venipuncture site?", "opts": ["Ask the patient to close his or her fist tightly", "Ask the patient to raise the arm above the head", "Ask the patient to apply an ice pack for 5 minutes", "Ask the patient to extend fingers wide and relax wrist"], "ans": 0, "fb_en": "Step 9 notes that veins will become more prominent if the patient closes his fist tightly.", "fb_ar": "تشير الخطوة 9 إلى أن الأوردة تصبح أكثر بروزاً إذا أغلق المريض قبضة يده بإحكام."}, {"id": 92, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "medium", "q": "What complication should the nurse specifically inspect the venipuncture site for in Step 26 after placing the labeled specimen in the biohazard bag?", "opts": ["Check the site to see if a hematoma has developed", "Check the site to see if the skin looks dehydrated", "Check the site to see if the vein has collapsed permanently", "Check the site to see if the adhesive bandage is loose"], "ans": 0, "fb_en": "Step 26 directs checking the venipuncture site to see if a hematoma has developed.", "fb_ar": "تنص الخطوة 26 على فحص موقع السحب للتأكد من عدم تكون ورم دموي (Hematoma)."}, {"id": 93, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "hard", "q": "Which of the following clinical scenarios represents an absolute contraindication for selecting an arm to draw a venous blood sample in Step 9?", "opts": ["An arm on the same side as a previous mastectomy", "The patient's non-dominant arm with prominent median cubital vein", "An arm where the patient prefers to have blood drawn", "An arm with good artificial overhead room lighting present"], "ans": 0, "fb_en": "Step 9 states specimens should NOT be obtained from the arm on the same side as a mastectomy, or arms with a cannula, fistula, or vascular graft.", "fb_ar": "تمنع الخطوة 9 سحب العينة من الذراع التي أُجري فيها استئصال للثدي (Mastectomy) أو التي تحتوي على قسطرة أو ناسور."}, {"id": 94, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "hard", "q": "If immediate transport of a collected venous blood specimen to the laboratory is not possible, what exact action should the nurse take first?", "opts": ["Check with laboratory personnel or policy manual whether refrigeration is contraindicated", "Place the specimen immediately in the unit freezer below zero degrees", "Leave the specimen on a sunny windowsill to maintain warmth", "Discard the specimen and redraw it the following morning shift"], "ans": 0, "fb_en": "Step 27 instructs checking with laboratory personnel or the policy manual whether refrigeration is contraindicated if immediate transport is not possible.", "fb_ar": "تنص الخطوة 27 على مراجعة المختبر أو دليل السياسات لمعرفة ما إذا كان التبريد ممنوعاً في حال تعذر النقل الفوري."}, {"id": 95, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "hard", "q": "Which exact sequence of actions correctly describes Steps 18 and 19 immediately after drawing the desired blood volume with a syringe?", "opts": ["Release tourniquet, place gauze over site, remove needle quickly, apply pressure", "Remove needle completely first, release tourniquet, then search for gauze", "Apply adhesive bandage directly over needle, pull back, release tourniquet", "Transfer blood into tubes first while leaving tourniquet tied on"], "ans": 0, "fb_en": "Step 18 (*) is releasing the tourniquet; Step 19 is placing a gauze pad over the site, quickly removing the needle, and immediately applying pressure.", "fb_ar": "الخطوة 18 (*) هي فك الضاغط، تليها الخطوة 19 بوضع الشاش وإزالة الإبرة بسرعة والضغط فوراً."}, {"id": 96, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "hard", "q": "Why must the nurse avoid selecting areas with extensive scarring, healed burns, or existing hematomas when choosing a site for venipuncture?", "opts": ["These areas impair circulation, increase pain, and yield inaccurate or difficult draws", "Alcohol wipes cannot evaporate from scarred or burned skin surfaces", "Needles of gauge 22 bend immediately upon touching healed scars", "Laboratory centrifuges reject tubes drawn from arms with scars"], "ans": 0, "fb_en": "Step 9 explicitly lists avoiding extensive scarring, healed burn areas, and areas of hematoma during site selection.", "fb_ar": "تؤكد الخطوة 9 على تجنب الندبات الواسعة والحروق الملتئمة ومناطق الأورام الدموية لضمان سلامة ودقة السحب."}, {"id": 97, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "hard", "q": "What should the nurse do with the used syringe and needle immediately after transferring the collected blood specimen into the appropriate tubes?", "opts": ["Dispose of the syringe and needle as a unit into sharps container", "Recap the used needle carefully using both hands before discarding", "Detach the needle from the syringe and throw syringe in trash", "Rinse the needle tip under running water before discarding unit"], "ans": 0, "fb_en": "Step 22 instructs: 'Dispose of the syringe and needle as a unit into an appropriate sharps container.'", "fb_ar": "تنص الخطوة 22 على التخلص من المحقنة والإبرة معاً كوحدة واحدة داخل حاوية الأدوات الحادة."}, {"id": 98, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "hard", "q": "Which reassurance should the nurse give while explaining the venipuncture procedure and allowing the patient time to ask questions in Step 4?", "opts": ["Reassure that the minimum amount of blood required will be drawn", "Reassure that the test never produces any bruising or discomfort", "Reassure that results will automatically print on the bedside screen", "Reassure that no tourniquet is needed during syringe blood draws"], "ans": 0, "fb_en": "Step 4 instructs reassuring the patient that the minimum amount of blood required for testing will be drawn.", "fb_ar": "تنص الخطوة 4 على طمأنة المريض بأنه سيتم سحب أقل كمية دم ممكنة ومطلوبة للفحص."}, {"id": 99, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "hard", "q": "Which lighting and workspace preparation is specifically recommended in Step 7 before positioning the patient for a venous blood draw?", "opts": ["Provide good artificial light and place trash receptacle within easy reach", "Dim room lights completely to relax the patient before needle insertion", "Use direct sunlight only and place trash bin outside the door", "Turn off overhead lights and use a small handheld flashlight only"], "ans": 0, "fb_en": "Step 7 specifies: 'Provide for good light. Artificial light is recommended. Place a trash receptacle within easy reach.'", "fb_ar": "تنص الخطوة 7 على توفير إضاءة جيدة (ويُفضل الإضاءة الصناعية) ووضع سلة المهملات في متناول اليد."}, {"id": 100, "topic": "venipuncture", "topicName": "Venous Blood Collection", "difficulty": "hard", "q": "Why must the nurse never touch the cleaned venipuncture puncture site after wiping it with 70% alcohol and letting it dry (Step 12)?", "opts": ["Touching recontaminates the sterile site and increases risk of patient infection", "Touching causes the skin's underlying vein to roll away immediately", "Touching removes the tourniquet pressure from the upper arm area", "Touching triggers immediate hemolysis inside the blood collection tube"], "ans": 0, "fb_en": "Step 12 strictly instructs not to touch the puncture site after cleaning to preserve skin asepsis.", "fb_ar": "تحظر الخطوة 12 لمس موقع السحب بعد تنظيفه للحفاظ على التعقيم ومنع العدوى."}];
+
+  let examQuestions = [];
+  let userAnswers = {};
+  let flaggedQuestions = new Set();
+  let currentIndex = 0;
+  let timerInterval = null;
+  let secondsLeft = 25 * 60;
+  let studentName = "";
+  let studentId = "";
+
+  const homeScreen = document.getElementById("home-screen");
+  const examScreen = document.getElementById("exam-screen");
+  const resultScreen = document.getElementById("result-screen");
+  const studentChip = document.getElementById("student-chip");
+  const timerBox = document.getElementById("timer-box");
+  const timerDisplay = document.getElementById("timer-display");
+  const loginError = document.getElementById("login-error");
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Select 16 questions: EXACTLY 4 per topic AND EXACTLY 5 Easy, 6 Medium, 5 Hard
+  function selectExamQuestions() {
+    const topics = ["iv", "ecg", "cannula", "venipuncture"];
+    // Balanced 4x3 distribution patterns across the 4 topics summing to (5E, 6M, 5H)
+    const patterns = shuffle([
+      { easy: 1, medium: 2, hard: 1 },
+      { easy: 1, medium: 2, hard: 1 },
+      { easy: 2, medium: 1, hard: 1 },
+      { easy: 1, medium: 1, hard: 2 }
+    ]);
+
+    let selected = [];
+    topics.forEach((topic, idx) => {
+      const pat = patterns[idx];
+      const tEasy = shuffle(QUESTION_BANK.filter(q => q.topic === topic && q.difficulty === "easy")).slice(0, pat.easy);
+      const tMed  = shuffle(QUESTION_BANK.filter(q => q.topic === topic && q.difficulty === "medium")).slice(0, pat.medium);
+      const tHard = shuffle(QUESTION_BANK.filter(q => q.topic === topic && q.difficulty === "hard")).slice(0, pat.hard);
+      selected.push(...tEasy, ...tMed, ...tHard);
+    });
+
+    // Shuffle final question order and shuffle options inside each question safely
+    return shuffle(selected).map(q => {
+      const indexedOpts = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
+      const shuffledOpts = shuffle(indexedOpts);
+      return {
+        ...q,
+        opts: shuffledOpts.map(o => o.text),
+        ans: shuffledOpts.findIndex(o => o.isCorrect)
+      };
+    });
+  }
+
+  function showScreen(screen) {
+    [homeScreen, examScreen, resultScreen].forEach(s => s.classList.remove("active"));
+    screen.classList.add("active");
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    secondsLeft = 25 * 60;
+    timerBox.classList.remove("warning");
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft <= 300) timerBox.classList.add("warning");
+      if (secondsLeft <= 0) {
+        clearInterval(timerInterval);
+        submitExam();
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    timerDisplay.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function renderQuestion() {
+    const q = examQuestions[currentIndex];
+    document.getElementById("q-number-badge").textContent = `Question ${currentIndex + 1} of ${examQuestions.length}`;
+    document.getElementById("q-topic-tag").textContent = q.topicName;
+
+    const diffTag = document.getElementById("q-diff-tag");
+    diffTag.textContent = q.difficulty.charAt(0).toUpperCase() + q.difficulty.slice(1);
+    diffTag.className = `tag ${q.difficulty}`;
+
+    document.getElementById("q-text").textContent = q.q;
+
+    const optionsList = document.getElementById("options-list");
+    optionsList.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+    q.opts.forEach((optText, i) => {
+      const div = document.createElement("div");
+      div.className = "option-item" + (userAnswers[currentIndex] === i ? " selected" : "");
+      div.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${optText}</span>`;
+      div.onclick = () => {
+        userAnswers[currentIndex] = i;
+        renderQuestion();
+        renderNavigator();
+      };
+      optionsList.appendChild(div);
+    });
+
+    const flagBtn = document.getElementById("flag-btn");
+    if (flaggedQuestions.has(currentIndex)) {
+      flagBtn.classList.add("flagged");
+      flagBtn.textContent = "⚑ Flagged (Remove)";
+    } else {
+      flagBtn.classList.remove("flagged");
+      flagBtn.textContent = "⚑ Flag Question";
+    }
+
+    document.getElementById("prev-btn").disabled = currentIndex === 0;
+    document.getElementById("next-btn").textContent = currentIndex === examQuestions.length - 1 ? "Review" : "Next";
+    renderNavigator();
+  }
+
+  function renderNavigator() {
+    const grid = document.getElementById("q-grid");
+    grid.innerHTML = "";
+    let answeredCount = 0;
+    examQuestions.forEach((_, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "q-nav-btn";
+      btn.textContent = idx + 1;
+      if (userAnswers[idx] !== undefined) {
+        btn.classList.add("answered");
+        answeredCount++;
+      }
+      if (flaggedQuestions.has(idx)) btn.classList.add("flagged");
+      if (idx === currentIndex) btn.classList.add("current");
+      btn.onclick = () => {
+        currentIndex = idx;
+        renderQuestion();
+      };
+      grid.appendChild(btn);
+    });
+    document.getElementById("sidebar-stats").textContent = `Answered: ${answeredCount} / ${examQuestions.length} | Flagged: ${flaggedQuestions.size}`;
+  }
+
+  function submitExam() {
+    clearInterval(timerInterval);
+    timerBox.style.display = "none";
+
+    let correctCount = 0;
+    const reviewList = document.getElementById("review-list");
+    reviewList.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+
+    examQuestions.forEach((q, idx) => {
+      const chosen = userAnswers[idx];
+      const isCorrect = chosen === q.ans;
+      if (isCorrect) correctCount++;
+
+      const card = document.createElement("div");
+      card.className = `review-card ${isCorrect ? "correct" : "wrong"}`;
+
+      const chosenText = chosen !== undefined ? `${letters[chosen]}. ${q.opts[chosen]}` : "No answer selected";
+      const correctText = `${letters[q.ans]}. ${q.opts[q.ans]}`;
+
+      let feedbackHtml = "";
+      if (!isCorrect) {
+        feedbackHtml = `
+          <div class="feedback-box">
+            <div><strong>Feedback:</strong> ${q.fb_en}</div>
+            <div class="fb-ar" id="fb-ar-${idx}"><strong>التغذية الراجعة:</strong> ${q.fb_ar}</div>
+            <div class="feedback-actions">
+              <button class="btn-translate" onclick="toggleArabic(${idx}, this)">Translate to Arabic</button>
+            </div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="review-header">
+          <span>Question ${idx + 1} — ${q.topicName} (${q.difficulty.toUpperCase()})</span>
+          <span class="status-pill ${isCorrect ? "correct" : "wrong"}">${isCorrect ? "Correct (0.625 / 0.625)" : "Incorrect (0 / 0.625)"}</span>
+        </div>
+        <div class="review-q">${q.q}</div>
+        <div class="review-ans"><strong>Your Answer:</strong> ${chosenText}</div>
+        ${!isCorrect ? `<div class="review-ans" style="color:var(--success);"><strong>Correct Answer:</strong> ${correctText}</div>` : ""}
+        ${feedbackHtml}
+      `;
+      reviewList.appendChild(card);
+    });
+
+    const scoreOutOf10 = ((correctCount / examQuestions.length) * 10).toFixed(2);
+    document.getElementById("res-student").textContent = `Student: ${studentName} | University ID: ${studentId}`;
+    document.getElementById("res-score").textContent = `${scoreOutOf10} / 10`;
+    document.getElementById("res-correct-count").textContent = `${correctCount} of ${examQuestions.length} correct`;
+
+    showScreen(resultScreen);
+  }
+
+  window.toggleArabic = function(idx, btn) {
+    const el = document.getElementById(`fb-ar-${idx}`);
+    if (el.style.display === "block") {
+      el.style.display = "none";
+      btn.textContent = "Translate to Arabic";
+    } else {
+      el.style.display = "block";
+      btn.textContent = "Hide Arabic";
+    }
+  };
+
+  document.getElementById("start-btn").onclick = () => {
+    studentName = document.getElementById("student-name").value.trim();
+    studentId = document.getElementById("student-id").value.trim();
+    if (!studentName || !studentId) {
+      loginError.style.display = "block";
+      return;
+    }
+    loginError.style.display = "none";
+    studentChip.textContent = `${studentName} (${studentId})`;
+    studentChip.style.display = "block";
+    timerBox.style.display = "flex";
+
+    examQuestions = selectExamQuestions();
+    userAnswers = {};
+    flaggedQuestions.clear();
+    currentIndex = 0;
+
+    showScreen(examScreen);
+    startTimer();
+    renderQuestion();
+  };
+
+  document.getElementById("flag-btn").onclick = () => {
+    if (flaggedQuestions.has(currentIndex)) {
+      flaggedQuestions.delete(currentIndex);
+    } else {
+      flaggedQuestions.add(currentIndex);
+    }
+    renderQuestion();
+  };
+
+  document.getElementById("prev-btn").onclick = () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion();
+    }
+  };
+
+  document.getElementById("next-btn").onclick = () => {
+    if (currentIndex < examQuestions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    }
+  };
+
+  document.getElementById("submit-btn").onclick = () => {
+    const unanswered = examQuestions.length - Object.keys(userAnswers).length;
+    const msg = unanswered > 0
+      ? `You have ${unanswered} unanswered question(s). Submit exam now?`
+      : "Are you sure you want to submit your exam?";
+    if (confirm(msg)) submitExam();
+  };
+
+  document.getElementById("retake-btn").onclick = () => {
+    studentChip.style.display = "none";
+    timerBox.style.display = "none";
+    showScreen(homeScreen);
+  };
+</script>
+</body>
+</html>
